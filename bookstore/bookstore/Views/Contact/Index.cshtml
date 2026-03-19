@@ -1,0 +1,686 @@
+@{
+    ViewBag.Title = "Liên hệ - Bốn Phương Bookstore";
+}
+
+<div class="contact-page">
+    <!-- Hero Section -->
+    <div class="contact-hero">
+        <div class="hero-overlay"></div>
+        <div class="container">
+            <div class="hero-content text-center">
+                <h1 class="hero-title">
+                    <i class="bi bi-geo-alt-fill me-3"></i>Liên hệ với chúng tôi
+                </h1>
+                <p class="hero-subtitle">
+                    Chúng tôi luôn sẵn sàng hỗ trợ bạn mọi lúc, mọi nơi
+                </p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <i class="bi bi-clock"></i>
+                        <span>Hỗ trợ 24/7</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="bi bi-truck"></i>
+                        <span>Giao hàng nhanh</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="bi bi-shield-check"></i>
+                        <span>Bảo hành chất lượng</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-5">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            </div>
+        }
+        
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            </div>
+        }
+
+        <!-- Main Content -->
+        <div class="row g-4">
+            <!-- Contact Form -->
+            <div class="col-12">
+                <div class="contact-form-card">
+                    <div class="card-header">
+                        <h3 class="form-title">
+                            <i class="bi bi-chat-dots me-2"></i>Gửi tin nhắn
+                        </h3>
+                    </div>
+                    
+                    @using (Html.BeginForm("SendMessage", "Contact", FormMethod.Post, new { @class = "contact-form" }))
+                    {
+                        <div class="form-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Họ và tên *</label>
+                                        <input type="text" name="Name" class="form-control" placeholder="Nhập họ và tên của bạn" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Email *</label>
+                                        <input type="email" name="Email" class="form-control" placeholder="your@email.com" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Số điện thoại</label>
+                                        <input type="tel" name="Phone" class="form-control" placeholder="0123 456 789">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Chủ đề *</label>
+                                        <select name="Subject" class="form-control" required>
+                                            <option value="">Chọn chủ đề</option>
+                                            <option value="Hỗ trợ kỹ thuật">Hỗ trợ kỹ thuật</option>
+                                            <option value="Đặt hàng">Đặt hàng</option>
+                                            <option value="Giao hàng">Giao hàng</option>
+                                            <option value="Đổi trả">Đổi trả</option>
+                                            <option value="Khác">Khác</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label class="form-label">Nội dung *</label>
+                                <textarea name="Message" class="form-control" rows="4" placeholder="Nhập nội dung tin nhắn..." required></textarea>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary-custom">
+                                    <i class="bi bi-send me-2"></i>Gửi tin nhắn
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Map Section -->
+            <div class="col-12">
+                <div class="map-card">
+                    <div class="card-header">
+                        <h3 class="map-title">
+                            <i class="bi bi-map me-2"></i>Vị trí cửa hàng
+                        </h3>
+                    </div>
+                     <div class="map-container">
+                         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.180467498935!2d106.70105507465567!3d10.797486089352518!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317528b71cb3e5e1%3A0x151223859dc21826!2zMTQxIMSQaeG7h24gQmnDqm4gUGjhu6csIFBoxrDhu51uZyAyLCBCw6xuaCBUaOG6oW5oLCBUaMOgbmggcGjhu5EgSOG7kyBDaMOtIE1pbmggMDA3MDAsIFZpZXRuYW0!5e0!3m2!1sen!2s!4v1761608032095!5m2!1sen!2s" 
+                                 width="100%" 
+                                 height="100%" 
+                                 style="border:0;" 
+                                 allowfullscreen="" 
+                                 loading="lazy" 
+                                 referrerpolicy="no-referrer-when-downgrade"
+                                 class="google-map-iframe">
+                         </iframe>
+                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information Footer -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="contact-info-footer">
+                    <div class="footer-header">
+                        <h3 class="footer-title">
+                            <i class="bi bi-info-circle me-2"></i>Thông tin liên hệ
+                        </h3>
+                    </div>
+                    
+                    <div class="footer-content">
+                        <div class="row g-4">
+                            <div class="col-lg-3 col-md-6">
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="bi bi-geo-alt"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <h5>Địa chỉ</h5>
+                                         <p>141 Điện Biên Phủ, Phường 2</p>
+                                         <p>Bình Thạnh, Thành phố Hồ Chí Minh, Việt Nam</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-3 col-md-6">
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="bi bi-telephone"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <h5>Điện thoại</h5>
+                                        <p>Hotline: 1900 1234</p>
+                                        <p>Điện thoại: (028) 1234 5678</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-3 col-md-6">
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="bi bi-envelope"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <h5>Email</h5>
+                                        <p>info@bonphuong.com</p>
+                                        <p>support@bonphuong.com</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-3 col-md-6">
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="bi bi-clock"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <h5>Giờ làm việc</h5>
+                                        <p>Thứ 2 - Thứ 6: 8:00 - 22:00</p>
+                                        <p>Thứ 7 - Chủ nhật: 9:00 - 21:00</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Info -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="additional-info">
+                    <h3 class="info-section-title">
+                        <i class="bi bi-question-circle me-2"></i>Thông tin bổ sung
+                    </h3>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="info-box">
+                                <i class="bi bi-truck"></i>
+                                <h5>Giao hàng miễn phí</h5>
+                                <p>Miễn phí vận chuyển cho đơn hàng từ 300.000đ</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-box">
+                                <i class="bi bi-shield-check"></i>
+                                <h5>Bảo hành chất lượng</h5>
+                                <p>100% sách chính hãng, đổi trả miễn phí trong 7 ngày</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-box">
+                                <i class="bi bi-headset"></i>
+                                <h5>Hỗ trợ 24/7</h5>
+                                <p>Đội ngũ chăm sóc khách hàng chuyên nghiệp</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+        // Form submission
+        $(document).ready(function() {
+            $('.contact-form').on('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form data
+                var formData = {
+                    Name: $('input[name="Name"]').val(),
+                    Email: $('input[name="Email"]').val(),
+                    Phone: $('input[name="Phone"]').val(),
+                    Subject: $('select[name="Subject"]').val(),
+                    Message: $('textarea[name="Message"]').val()
+                };
+
+                // Basic validation
+                if (!formData.Name || !formData.Email || !formData.Subject || !formData.Message) {
+                    alert('Vui lòng điền đầy đủ thông tin bắt buộc');
+                    return;
+                }
+
+                // Show success message (in real implementation, this would send to server)
+                alert('Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi trong thời gian sớm nhất.');
+                
+                // Reset form
+                this.reset();
+            });
+        });
+    </script>
+
+
+    <style>
+        .contact-page {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+        }
+
+        /* Hero Section */
+        .contact-hero {
+            position: relative;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9), rgba(22, 33, 62, 0.9)), 
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M 50 0 L 0 0 0 50" fill="none" stroke="%23d4af37" stroke-width="0.5" opacity="0.1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
+            background-size: cover;
+            background-position: center;
+            padding: 6rem 0 4rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(26, 26, 46, 0.8));
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-title {
+            color: #ffffff;
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 2rem;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #d4af37;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .stat-item i {
+            font-size: 1.5rem;
+        }
+
+        /* Cards */
+        .contact-info-card,
+        .contact-form-card,
+        .map-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            height: 100%;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .contact-info-card:hover,
+        .contact-form-card:hover,
+        .map-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(255, 255, 255, 0.05));
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-title,
+        .form-title,
+        .map-title {
+            color: #ffffff;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .info-items {
+            padding: 2rem;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .info-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: translateX(5px);
+        }
+
+        .info-icon {
+            background: linear-gradient(135deg, #d4af37, #ffd700);
+            color: #1a1a2e;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-right: 1rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .info-content h5 {
+            color: #ffffff;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .info-content p {
+            color: rgba(255, 255, 255, 0.8);
+            margin: 0 0 0.5rem 0;
+            line-height: 1.4;
+            font-size: 0.95rem;
+        }
+
+        .info-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-body {
+            padding: 2rem;
+        }
+
+        .form-label {
+            color: #ffffff;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            display: block;
+            font-size: 0.95rem;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: #ffffff;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: #d4af37;
+            box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+            color: #ffffff;
+            outline: none;
+        }
+
+        /* Fix dropdown visibility - keep same style as other inputs */
+        select.form-control {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #ffffff !important;
+            z-index: 1000;
+        }
+
+        select.form-control option {
+            background-color: #2a2a3e !important;
+            color: #ffffff !important;
+            padding: 8px 12px;
+        }
+
+        select.form-control:focus {
+            background: rgba(255, 255, 255, 0.12) !important;
+            color: #ffffff !important;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #d4af37, #ffd700);
+            border: none;
+            color: #1a1a2e;
+            font-weight: 600;
+            padding: 0.75rem 2rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            display: inline-block;
+        }
+
+        .btn-primary-custom:hover {
+            background: linear-gradient(135deg, #ffd700, #d4af37);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Map Styles */
+        .map-container {
+            position: relative;
+            height: 500px;
+            overflow: hidden;
+        }
+
+        .google-map-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 0;
+            display: block;
+        }
+
+        .address-text {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            margin: 0;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .address-text i {
+            color: #d4af37;
+        }
+
+        .additional-info {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-section-title {
+            color: #ffffff;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .info-box {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .info-box i {
+            font-size: 3rem;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+        }
+
+        .info-box h5 {
+            color: #ffffff;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .info-box p {
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .alert {
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            border: none;
+        }
+
+        .alert-success {
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+            color: #28a745;
+        }
+
+        .alert-danger {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            color: #dc3545;
+        }
+
+        .alert {
+            border-radius: 15px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            border: none;
+            backdrop-filter: blur(10px);
+        }
+
+        .alert-success {
+            background: rgba(40, 167, 69, 0.15);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+            color: #28a745;
+        }
+
+        .alert-danger {
+            background: rgba(220, 53, 69, 0.15);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            color: #dc3545;
+        }
+
+        /* Contact Info Footer */
+        .contact-info-footer {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .footer-header {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(255, 255, 255, 0.05));
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-title {
+            color: #ffffff;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .footer-content {
+            padding: 2rem;
+        }
+
+        .footer-content .info-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .footer-content .info-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: translateY(-3px);
+        }
+
+        @@media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .contact-form-card,
+            .map-card {
+                margin-bottom: 2rem;
+            }
+
+            .form-body {
+                padding: 1.5rem;
+            }
+
+            .map-container {
+                height: 350px;
+            }
+
+            .footer-content {
+                padding: 1.5rem;
+            }
+
+            .footer-content .info-item {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+}

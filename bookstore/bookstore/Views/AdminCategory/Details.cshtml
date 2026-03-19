@@ -1,0 +1,411 @@
+@model bookstore.Models.Category
+
+@{
+    ViewBag.Title = "Chi tiết danh mục";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .category-details-page {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .category-details-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+    
+    .category-details-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2.5rem;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .category-details-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .category-details-header-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2rem;
+    }
+    
+    .category-details-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin: 0;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        background: linear-gradient(45deg, #fff, #f0f8ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .category-details-subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        margin: 0.5rem 0 0 0;
+        font-weight: 300;
+    }
+    
+    .category-details-actions {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+    
+    .category-details-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        position: relative;
+    }
+    
+    .category-details-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+    }
+    
+    .category-card-header {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 2rem;
+        border-bottom: 1px solid #dee2e6;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    
+    .category-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .category-icon::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+        transform: rotate(45deg);
+        animation: shine 3s infinite;
+    }
+    
+    @@keyframes shine {
+        0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+        50% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        100% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+    }
+    
+    .category-info {
+        flex: 1;
+    }
+    
+    .category-name {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin: 0 0 0.5rem 0;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .category-id {
+        color: #6c757d;
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 500;
+        background: #f8f9fa;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        display: inline-block;
+        border: 1px solid #e9ecef;
+    }
+    
+    .category-card-body {
+        padding: 2.5rem;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+    
+    .info-item {
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        padding: 2rem;
+        border-radius: 15px;
+        border: 1px solid #e9ecef;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .info-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+    
+    .info-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .info-label {
+        font-weight: 700;
+        color: #495057;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .info-label::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+    }
+    
+    .info-value {
+        color: #2c3e50;
+        font-size: 1.2rem;
+        line-height: 1.6;
+        font-weight: 500;
+    }
+    
+    .info-value.text-muted {
+        color: #6c757d;
+        font-style: italic;
+    }
+    
+    .category-card-footer {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 2rem;
+        border-top: 1px solid #dee2e6;
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+    
+    .btn {
+        padding: 1rem 2rem;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-size: 1rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s;
+    }
+    
+    .btn:hover::before {
+        left: 100%;
+    }
+    
+    .btn-warning {
+        background: linear-gradient(135deg, #ffc107, #ff8c00);
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+    }
+    
+    .btn-warning:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(255, 193, 7, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-danger {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+    
+    .btn-danger:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(220, 53, 69, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-secondary {
+        background: linear-gradient(135deg, #6c757d, #5a6268);
+        color: white;
+        box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+    }
+    
+    .btn-secondary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(108, 117, 125, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    @@media (max-width: 768px) {
+        .category-details-header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .category-details-actions {
+            justify-content: center;
+        }
+        
+        .category-card-header {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .category-card-footer {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="category-details-page">
+    <div class="category-details-container">
+        <!-- Header -->
+        <div class="category-details-header">
+            <div class="category-details-header-content">
+                <div>
+                    <h1 class="category-details-title">@Html.Raw("Chi tiết danh mục")</h1>
+                    <p class="category-details-subtitle">@Html.Raw("Thông tin chi tiết về danh mục sản phẩm")</p>
+                </div>
+                <div class="category-details-actions">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        @Html.Raw("Quay lại")
+                    </a>
+                    <a href="@Url.Action("Edit", new { id = Model.CategoryId })" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i>
+                        @Html.Raw("Chỉnh sửa")
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Information Card -->
+        <div class="category-details-card">
+            <div class="category-card-header">
+                <div class="category-icon">
+                    <i class="bi bi-tags"></i>
+                </div>
+                <div class="category-info">
+                    <h2 class="category-name">@Html.Raw(Model.CategoryName)</h2>
+                    <p class="category-id">@Html.Raw("ID: ") @Model.CategoryId</p>
+                </div>
+            </div>
+            
+            <div class="category-card-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">@Html.Raw("Tên danh mục")</div>
+                        <div class="info-value">@Html.Raw(Model.CategoryName)</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">@Html.Raw("Mô tả")</div>
+                        <div class="info-value">
+                            @if (string.IsNullOrEmpty(Model.Description))
+                            {
+                                <span class="text-muted">@Html.Raw("Không có mô tả")</span>
+                            }
+                            else
+                            {
+                                @Html.Raw(Model.Description)
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">@Html.Raw("ID danh mục")</div>
+                        <div class="info-value">@Model.CategoryId</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="category-card-footer">
+                <a href="@Url.Action("Edit", new { id = Model.CategoryId })" class="btn btn-warning">
+                    <i class="bi bi-pencil"></i>
+                    @Html.Raw("Chỉnh sửa")
+                </a>
+                <a href="@Url.Action("Delete", new { id = Model.CategoryId })" class="btn btn-danger">
+                    <i class="bi bi-trash"></i>
+                    @Html.Raw("Xóa")
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

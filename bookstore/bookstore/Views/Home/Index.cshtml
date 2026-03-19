@@ -1,0 +1,748 @@
+﻿@{
+    ViewBag.Title = "Bốn Phương — Trang chủ";
+}
+
+<script>
+    // Banner Carousel Functions - Define immediately
+    let homeCurrentSlide = 0;
+    let homeTotalSlides = 3;
+    let homeAutoPlayInterval;
+
+    function showSlide(index) {
+        const slides = document.querySelectorAll('.banner-slide');
+        const dots = document.querySelectorAll('.banner-dot');
+        
+        if (slides.length === 0) return;
+        
+        slides.forEach(slide => slide.classList.remove('active', 'prev'));
+        dots.forEach(dot => dot.classList.remove('active'));
+        
+        if (slides[index]) slides[index].classList.add('active');
+        if (dots[index]) dots[index].classList.add('active');
+        
+        const prevIndex = index === 0 ? homeTotalSlides - 1 : index - 1;
+        if (slides[prevIndex]) slides[prevIndex].classList.add('prev');
+    }
+
+    function nextSlide() {
+        console.log('🎠 nextSlide called');
+        homeCurrentSlide = (homeCurrentSlide + 1) % homeTotalSlides;
+        showSlide(homeCurrentSlide);
+    }
+
+    function prevSlide() {
+        console.log('🎠 prevSlide called');
+        homeCurrentSlide = (homeCurrentSlide - 1 + homeTotalSlides) % homeTotalSlides;
+        showSlide(homeCurrentSlide);
+    }
+
+    function goToSlide(index) {
+        console.log('🎠 goToSlide called:', index);
+        homeCurrentSlide = index;
+        showSlide(homeCurrentSlide);
+    }
+
+    function startAutoPlay() {
+        if (homeAutoPlayInterval) clearInterval(homeAutoPlayInterval);
+        homeAutoPlayInterval = setInterval(nextSlide, 5000);
+    }
+
+    function stopAutoPlay() {
+        if (homeAutoPlayInterval) {
+            clearInterval(homeAutoPlayInterval);
+            homeAutoPlayInterval = null;
+        }
+    }
+
+    // Make functions globally available
+    window.nextSlide = nextSlide;
+    window.prevSlide = prevSlide;
+    window.goToSlide = goToSlide;
+    window.startAutoPlay = startAutoPlay;
+    window.stopAutoPlay = stopAutoPlay;
+
+    // Initialize when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🎠 DOM loaded, initializing banner...');
+        showSlide(0);
+        startAutoPlay();
+        
+        // Show login success notification if available
+        @if (TempData["LoginSuccess"] != null)
+        {
+            <text>
+            // This is handled by inline script below
+            </text>
+        }
+    });
+</script>
+
+<!-- Success Message Display -->
+@if (TempData["LoginSuccess"] != null)
+{
+    <div class="modern-alert" id="loginSuccessAlert">
+        <h4 class="alert-heading">✨ Đăng nhập thành công!</h4>
+        <p>
+            Chào mừng bạn quay trở lại <strong>Bốn Phương Bookstore</strong>! 
+            <br>
+            <small class="text-muted">Bạn có thể bắt đầu khám phá những cuốn sách tuyệt vời ngay bây giờ.</small>
+        </p>
+    </div>
+    
+    <script>
+        // Auto hide alert after 5 seconds
+        setTimeout(function() {
+            const alert = document.getElementById('loginSuccessAlert');
+            if (alert) {
+                alert.style.animation = 'slideOutUp 0.5s ease-out';
+                setTimeout(function() {
+                    if (alert && alert.parentElement) {
+                        alert.parentElement.removeChild(alert);
+                    }
+                }, 500);
+            }
+        }, 5000);
+    </script>
+}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <div class="hero-content">
+                    <h1 class="hero-title floating cosmic-text">
+                        <i class="bi bi-stars me-3"></i>Kho sách cho mọi tâm hồn<i class="bi bi-stars ms-3"></i>
+                    </h1>
+                    <p class="hero-subtitle cosmic-subtitle">
+                        Như những ngôi sao trên bầu trời đêm, mỗi cuốn sách là một ánh sáng dẫn đường<br>
+                        Khám phá vũ trụ tri thức với những tác phẩm kinh điển từ Đông sang Tây
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="@Url.Action("Index", "Product")" class="btn btn-gold btn-lg cosmic-btn">
+                            <i class="bi bi-rocket-takeoff me-2"></i>Bắt đầu hành trình
+                        </a>
+                        <a href="@Url.Action("About", "Home")" class="btn btn-outline-gold btn-lg cosmic-btn">
+                            <i class="bi bi-compass me-2"></i>Khám phá thêm
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Animated Banner Carousel -->
+<section class="animated-banner-container">
+    <div class="animated-banner">
+        <div class="banner-slides">
+            <div class="banner-slide active">
+                <div class="banner-content">
+                    <h2 class="banner-title">Khám phá vũ trụ tri thức</h2>
+                    <p class="banner-subtitle">Như những ngôi sao trên bầu trời đêm, mỗi cuốn sách là một ánh sáng dẫn đường</p>
+                    <a href="@Url.Action("Index", "Product")" class="banner-button">
+                        <i class="bi bi-stars me-2"></i>Bắt đầu hành trình
+                    </a>
+                </div>
+                <div class="banner-background" style="background-image: url('/Content/assets/img/banner1.png');"></div>
+            </div>
+            
+            <div class="banner-slide">
+                <div class="banner-content">
+                    <h2 class="banner-title">Sách hay mỗi ngày</h2>
+                    <p class="banner-subtitle">Từ cổ điển đến hiện đại, từ Đông sang Tây - kho tàng tri thức vô tận</p>
+                    <a href="@Url.Action("Index", "Product")" class="banner-button">
+                        <i class="bi bi-book me-2"></i>Khám phá ngay
+                    </a>
+                </div>
+                <div class="banner-background" style="background-image: url('/Content/assets/img/Banner2.png');"></div>
+            </div>
+            
+            <div class="banner-slide">
+                <div class="banner-content">
+                    <h2 class="banner-title">Tri thức không giới hạn</h2>
+                    <p class="banner-subtitle">Mở ra những chân trời mới với những cuốn sách được chọn lọc kỹ lưỡng</p>
+                    <a href="@Url.Action("Index", "Product")" class="banner-button">
+                        <i class="bi bi-compass me-2"></i>Khám phá thêm
+                    </a>
+                </div>
+                <div class="banner-background" style="background-image: url('/Content/assets/img/Banner3.png');"></div>
+            </div>
+        </div>
+        
+        <!-- Navigation Arrows -->
+        <div class="banner-arrows">
+            <button class="banner-arrow banner-arrow-left" onclick="prevSlide()">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+            <button class="banner-arrow banner-arrow-right" onclick="nextSlide()">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+        
+        <!-- Navigation Dots -->
+        <div class="banner-nav">
+            <span class="banner-dot active" data-slide="0" onclick="goToSlide(0)"></span>
+            <span class="banner-dot" data-slide="1" onclick="goToSlide(1)"></span>
+            <span class="banner-dot" data-slide="2" onclick="goToSlide(2)"></span>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+<section class="container my-5">
+    <div class="section-header">
+        <h2 class="section-title">Nổi bật tuần này</h2>
+        <a href="@Url.Action("Index", "Product")" class="section-link">
+            Xem tất cả <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <!-- Products Carousel -->
+    <div class="products-carousel-container">
+        <div class="carousel-header mb-3">
+            <h3 style="color: #d4af37; font-weight: bold;">Sách nổi bật</h3>
+            <div class="carousel-nav">
+                <button class="carousel-btn prev-btn" onclick="scrollCarousel('prev')">
+                    <i class="bi bi-chevron-left"></i> 
+                </button>
+                <button class="carousel-btn next-btn" onclick="scrollCarousel('next')">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="products-carousel" id="productsCarousel">
+            @if (ViewBag.FeaturedProducts != null)
+            {
+                var products = (List<bookstore.Models.Product>)ViewBag.FeaturedProducts;
+                var random = new Random();
+                foreach (var product in products)
+                {
+                    var soldCount = random.Next(0, 5); // Random sold count for demo
+                    <div class="product-card-carousel">
+                        <!-- Product Image -->
+                        <div class="product-image-wrapper">
+                            <img src="@(string.IsNullOrEmpty(product.Images) ? "/Content/assets/img/placeholder.png" : product.Images)" 
+                                 class="product-image" alt="@product.ProductName"
+                                 onerror="this.src='/Content/assets/img/placeholder.png'">
+                            
+                            <!-- Sale Badge -->
+                            @if (product.SalePrice.HasValue && product.SalePrice < product.ProductPrice)
+                            {
+                                <div class="sale-badge-carousel">
+                                    -@Math.Round((1 - (double)product.SalePrice.Value / (double)product.ProductPrice) * 100)%
+                                </div>
+                            }
+                        </div>
+                        
+                        <!-- Product Info -->
+                        <div class="product-info-carousel">
+                            <h6 class="product-title-carousel">@product.ProductName</h6>
+                            
+                            <!-- Price -->
+                            <div class="price-container-carousel">
+                                @if (product.SalePrice.HasValue && product.SalePrice < product.ProductPrice)
+                                {
+                                    <div class="price-row">
+                                        <span class="current-price-carousel">@product.SalePrice.Value.ToString("N0")₫</span>
+                                        <span class="original-price-carousel">@product.ProductPrice.ToString("N0")₫</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="current-price-carousel">@product.ProductPrice.ToString("N0")₫</span>
+                                }
+                            </div>
+                            
+                            <!-- Sales Progress -->
+                            <div class="sales-progress-container">
+                                <div class="sales-info">
+                                    <span class="sales-text">Đã bán @soldCount</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-track">
+                                        <div class="progress-bar-fill" style="width: @(soldCount * 20)%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="product-actions-carousel">
+                                <a href="@Url.Action("Details", "Product", new { id = product.ProductId })" 
+                                   class="btn-detail-carousel">
+                                    <i class="bi bi-eye me-1"></i>Chi tiết
+                                </a>
+                                <button class="add-to-cart-carousel add-to-cart" 
+                                        data-id="@product.ProductId"
+                                        data-title="@product.ProductName"
+                                        data-price="@product.ProductPrice"
+                                        data-image="@(string.IsNullOrEmpty(product.Images) ? "/Content/assets/img/placeholder.png" : product.Images)">
+                                    <i class="bi bi-cart-plus me-1"></i>Thêm vào giỏ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center">
+                    <div class="py-5">
+                        <i class="bi bi-book" style="font-size: 4rem; color: #555;"></i>
+                        <p class="text-muted mt-3">Chưa có sản phẩm nổi bật nào.</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Gợi ý cho bạn Section -->
+<section class="container my-5">
+    <div class="suggestions-header">
+        <h2 class="suggestions-title">
+            <i class="bi bi-sparkles me-2"></i>Gợi ý cho bạn<i class="bi bi-sparkles ms-2"></i>
+        </h2>
+    </div>
+    
+    <div class="suggestions-content">
+        <div class="row g-4">
+            @{
+                var suggestedProducts = ViewBag.FeaturedProducts as List<bookstore.Models.Product>;
+            }
+            @if (suggestedProducts != null && suggestedProducts.Any())
+            {
+                foreach (var product in suggestedProducts.Take(8))
+                {
+                    <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+                        <div class="suggestion-card">
+                            <div class="suggestion-image-wrapper">
+                                @if (!string.IsNullOrEmpty(product.Images))
+                                {
+                                    <img src="@product.Images" class="suggestion-image" alt="@product.ProductName" 
+                                         onerror="this.src='/Content/assets/img/placeholder.png'">
+                                }
+                                else
+                                {
+                                    <img src="/Content/assets/img/placeholder.png" class="suggestion-image" alt="@product.ProductName">
+                                }
+                                
+                                @if (product.SalePrice.HasValue && product.SalePrice < product.ProductPrice)
+                                {
+                                    <div class="suggestion-discount">
+                                        -@Math.Round((1 - (double)product.SalePrice.Value / (double)product.ProductPrice) * 100)%
+                                    </div>
+                                }
+                            </div>
+                            
+                            <div class="suggestion-info">
+                                <h6 class="suggestion-title">@product.ProductName</h6>
+                                
+                                <div class="suggestion-price">
+                                    @if (product.SalePrice.HasValue && product.SalePrice < product.ProductPrice)
+                                    {
+                                        <span class="current-price">@product.SalePrice.Value.ToString("N0")₫</span>
+                                        <span class="original-price">@product.ProductPrice.ToString("N0")₫</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="current-price">@product.ProductPrice.ToString("N0")₫</span>
+                                    }
+                                </div>
+                                
+                                <div class="suggestion-rating">
+                                    <div class="stars">
+                                        @for (int i = 0; i < 5; i++)
+                                        {
+                                            <i class="bi bi-star-fill"></i>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="suggestion-actions">
+                                <a href="@Url.Action("Details", "Product", new { id = product.ProductId })" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye me-1"></i>Chi tiết
+                                </a>
+                                <button class="btn btn-success btn-sm add-to-cart" data-id="@product.ProductId" data-title="@product.ProductName" data-price="@product.ProductPrice" data-image="@product.Images">
+                                    <i class="bi bi-cart-plus me-1"></i>Thêm vào giỏ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+        
+        <!-- Xem thêm button -->
+        <div class="text-center mt-4">
+            <a href="@Url.Action("Index", "Product")" class="btn btn-outline-warning btn-lg">
+                <i class="bi bi-arrow-right me-2"></i>Xem thêm
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Categories Section -->
+<section class="container my-5">
+    <div class="section-header">
+        <h2 class="section-title">Danh mục nổi bật</h2>
+        <a href="@Url.Action("Index", "Product")" class="section-link">
+            Xem tất cả <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @{
+            var featuredCategories = ViewBag.FeaturedCategories as List<bookstore.Models.Category>;
+        }
+        @if (featuredCategories != null && featuredCategories.Any())
+        {
+            foreach (var category in featuredCategories.Take(4))
+            {
+                <div class="col-lg-3 col-md-6">
+                    <a href="@Url.Action("Index", "Product", new { categoryId = category.CategoryId })" class="category-card">
+                        <div class="category-icon">
+                            @switch (category.CategoryName)
+                            {
+                                case "Khoa học viễn tưởng":
+                                    <i class="bi bi-rocket-takeoff"></i>
+                                    break;
+                                case "Giả tưởng":
+                                    <i class="bi bi-magic"></i>
+                                    break;
+                                case "Văn học":
+                                    <i class="bi bi-book"></i>
+                                    break;
+                                case "Horror/Weird":
+                                    <i class="bi bi-moon-stars"></i>
+                                    break;
+                                case "Trinh thám":
+                                    <i class="bi bi-search"></i>
+                                    break;
+                                case "Kinh điển":
+                                    <i class="bi bi-award"></i>
+                                    break;
+                                default:
+                                    <i class="bi bi-bookmark"></i>
+                                    break;
+                            }
+                        </div>
+                        <h5 class="category-name">@category.CategoryName</h5>
+                    </a>
+                </div>
+            }
+        }
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="container my-5">
+    <div class="features-section">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                    <h4 class="feature-title">Giao hàng nhanh</h4>
+                    <p class="feature-description">
+                        Miễn phí vận chuyển cho đơn hàng từ 300k. Giao hàng trong 24h tại TP.HCM và Hà Nội.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h4 class="feature-title">Chất lượng đảm bảo</h4>
+                    <p class="feature-description">
+                        100% sách chính hãng, chất lượng cao. Đổi trả miễn phí trong 7 ngày nếu không hài lòng.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                    <h4 class="feature-title">Hỗ trợ 24/7</h4>
+                    <p class="feature-description">
+                        Đội ngũ chăm sóc khách hàng chuyên nghiệp, sẵn sàng hỗ trợ bạn mọi lúc, mọi nơi.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <style>
+        /* Wishlist badge styling */
+        .wishlist-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ffc107;
+            color: #000;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+        }
+    </style>
+    <script>
+        // Banner carousel functions are now defined in the head section
+        
+        // Reliable carousel implementation for Home page
+        console.log('🏠 Home page scripts section loaded');
+        console.log('🏠 jQuery available:', typeof $ !== 'undefined');
+        console.log('🏠 Document ready state:', document.readyState);
+        
+        // Carousel variables
+        let homeCurrentIndex = 0;
+        const homeItemsPerPage = 4;
+        
+        // Define scrollCarousel function
+        function scrollCarousel(direction) {
+            console.log('🔄 scrollCarousel called with direction:', direction);
+            
+            const carousel = document.getElementById('productsCarousel');
+            if (!carousel) {
+                console.error('❌ Carousel element not found');
+                return;
+            }
+            
+            const totalItems = carousel.children.length;
+            console.log('🔄 Carousel scroll - Total items:', totalItems);
+            
+            // Calculate how many pages we have
+            const totalPages = Math.ceil(totalItems / homeItemsPerPage);
+            const maxIndex = totalPages - 1;
+            
+            console.log('🔄 Carousel scroll - Total pages:', totalPages);
+            console.log('🔄 Carousel scroll - Max index:', maxIndex);
+            console.log('🔄 Carousel scroll - Current index:', homeCurrentIndex);
+            
+            if (direction === 'next') {
+                homeCurrentIndex = Math.min(homeCurrentIndex + 1, maxIndex);
+            } else {
+                homeCurrentIndex = Math.max(homeCurrentIndex - 1, 0);
+            }
+            
+            console.log('🔄 Carousel scroll - New index:', homeCurrentIndex);
+            
+            // Calculate scroll position
+            const itemWidth = carousel.children[0].offsetWidth;
+            const gap = 16; // 16px gap between items
+            const scrollAmount = homeCurrentIndex * homeItemsPerPage * (itemWidth + gap);
+            
+            console.log('🔄 Carousel scroll - Item width:', itemWidth);
+            console.log('🔄 Carousel scroll - Scroll amount:', scrollAmount);
+            
+            carousel.scrollTo({
+                left: scrollAmount,
+                behavior: 'smooth'
+            });
+            
+            // Update button states
+            updateButtonStates();
+        }
+        
+        // Define updateButtonStates function
+        function updateButtonStates() {
+            console.log('🔘 updateButtonStates called');
+            
+            const carousel = document.getElementById('productsCarousel');
+            if (!carousel) {
+                console.log('🔘 No carousel found, skipping button state update');
+                return;
+            }
+            
+            const totalItems = carousel.children.length;
+            const totalPages = Math.ceil(totalItems / homeItemsPerPage);
+            const maxIndex = totalPages - 1;
+            
+            console.log('🔘 Button states - Total items:', totalItems);
+            console.log('🔘 Button states - Total pages:', totalPages);
+            console.log('🔘 Button states - Max index:', maxIndex);
+            console.log('🔘 Button states - Current index:', homeCurrentIndex);
+            
+            const prevBtn = document.querySelector('.prev-btn');
+            const nextBtn = document.querySelector('.next-btn');
+            
+            console.log('🔘 Found prev button:', !!prevBtn);
+            console.log('🔘 Found next button:', !!nextBtn);
+            
+            if (prevBtn) {
+                const isDisabled = homeCurrentIndex === 0;
+                prevBtn.style.opacity = isDisabled ? '0.5' : '1';
+                prevBtn.disabled = isDisabled;
+                console.log('🔘 Prev button - Disabled:', isDisabled);
+            }
+            
+            if (nextBtn) {
+                const isDisabled = homeCurrentIndex === maxIndex;
+                nextBtn.style.opacity = isDisabled ? '0.5' : '1';
+                nextBtn.disabled = isDisabled;
+                console.log('🔘 Next button - Disabled:', isDisabled);
+            }
+        }
+        
+        // Make functions globally available immediately
+        window.scrollCarousel = scrollCarousel;
+        window.updateButtonStates = updateButtonStates;
+        
+        // Initialize carousel buttons
+        const prevBtn = document.querySelector('.prev-btn');
+        const nextBtn = document.querySelector('.next-btn');
+        
+        if (prevBtn) {
+            prevBtn.onclick = function() {
+                console.log('🔄 Prev button clicked');
+                scrollCarousel('prev');
+            };
+        }
+        
+        if (nextBtn) {
+            nextBtn.onclick = function() {
+                console.log('🔄 Next button clicked');
+                scrollCarousel('next');
+            };
+        }
+        
+        // Update button states on load
+        updateButtonStates();
+        
+        // Update wishlist count on page load
+        console.log('🏠 Home page: Calling updateWishlistCount...');
+        console.log('updateWishlistCount function exists:', typeof updateWishlistCount);
+        
+        if (typeof updateWishlistCount === 'function') {
+            try {
+                updateWishlistCount();
+            } catch (error) {
+                console.error('Error calling updateWishlistCount:', error);
+            }
+        } else {
+            console.error('updateWishlistCount function not found!');
+        }
+        
+        console.log('✅ Carousel functions initialized successfully!');
+        
+        // Add to Cart functionality is now handled by main.js
+        console.log('🛒 Add to cart functionality delegated to main.js');
+
+        // Function to update wishlist count in header
+        function updateWishlistCount() {
+            console.log('🔄 updateWishlistCount function called');
+            console.log('Updating wishlist count...');
+            console.log('Looking for .wishlist-badge element...');
+            
+            $.ajax({
+                url: '@Url.Action("GetCount", "Wishlist")',
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    console.log('Wishlist count response:', response);
+                    console.log('Response type:', typeof response);
+                    console.log('Response count:', response.count);
+                    const count = response.count || 0;
+                    const badge = $('.wishlist-badge');
+                    
+                    console.log('Badge found:', badge.length > 0);
+                    console.log('Badge element:', badge);
+                    console.log('Badge current text:', badge.text());
+                    
+                    if (badge.length > 0) {
+                        badge.text(count);
+                        console.log('Wishlist count updated to:', count);
+                        
+                        // Show/hide badge based on count
+                        if (count > 0) {
+                            badge.show();
+                            console.log('Badge shown');
+                        } else {
+                            badge.hide();
+                            console.log('Badge hidden');
+                        }
+                    } else {
+                        console.log('Wishlist badge not found - trying alternative selectors');
+                        // Try alternative selectors
+                        const altBadge = $('span[class*="wishlist"], span[class*="badge"]');
+                        console.log('Alternative badge found:', altBadge.length > 0);
+                        console.log('Alternative badge element:', altBadge);
+                        
+                        // Try to find any badge elements
+                        const allBadges = $('.badge, [class*="badge"]');
+                        console.log('All badge elements found:', allBadges.length);
+                        allBadges.each(function(index, element) {
+                            console.log(`Badge ${index}:`, element.className, element.textContent);
+                        });
+                        
+                        // Try to find wishlist elements
+                        const wishlistElements = $('[class*="wishlist"]');
+                        console.log('All wishlist elements found:', wishlistElements.length);
+                        wishlistElements.each(function(index, element) {
+                            console.log(`Wishlist element ${index}:`, element.className, element.textContent);
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('Error updating wishlist count:', xhr.responseText);
+                    console.log('Status:', status);
+                    console.log('Error:', error);
+                    
+                    if (xhr.status === 401) {
+                        console.log('User not authenticated - wishlist count update failed');
+                    } else {
+                        console.log('Other error occurred during wishlist count update');
+                    }
+                }
+            });
+        }
+        
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `
+                <div class="toast-content">
+                    <i class="bi bi-${type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>
+                    ${message}
+                </div>
+            `;
+            
+            // Add styles
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#28a745' : '#17a2b8'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 9999;
+                animation: slideInRight 0.3s ease;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+}

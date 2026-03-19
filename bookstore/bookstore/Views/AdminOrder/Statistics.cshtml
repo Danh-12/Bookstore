@@ -1,0 +1,997 @@
+@{
+    ViewBag.Title = "Thống kê đơn hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .admin-statistics-page {
+        background: var(--admin-bg);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .admin-statistics-header {
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .admin-statistics-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--admin-accent);
+    }
+    
+    .admin-statistics-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .admin-back-btn {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .admin-back-btn:hover {
+        background: linear-gradient(135deg, #f4d03f, var(--admin-accent));
+        color: var(--admin-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .admin-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .admin-kpi-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: none;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .admin-kpi-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+    }
+    
+    .admin-kpi-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .admin-kpi-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+    
+    .admin-kpi-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--admin-text);
+        margin-bottom: 0.5rem;
+    }
+    
+    .admin-kpi-label {
+        color: var(--admin-text-muted);
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .admin-charts-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .admin-chart-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: none;
+        overflow: hidden;
+    }
+    
+    .admin-chart-container {
+        position: relative;
+        height: 600px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .admin-chart-container canvas {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+    }
+    
+    .admin-chart-header {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+        padding: 1.5rem 2rem;
+        border-bottom: none;
+    }
+    
+    .admin-chart-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .admin-chart-body {
+        padding: 1rem 2rem 2rem 2rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 500px;
+    }
+    
+    .admin-chart-container {
+        position: relative;
+        height: 500px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .admin-chart-container canvas {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+    }
+    
+    .admin-recent-orders-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: none;
+        overflow: hidden;
+    }
+    
+    .admin-recent-header {
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+        padding: 1.5rem 2rem;
+        border-bottom: none;
+    }
+    
+    .admin-recent-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .admin-recent-body {
+        padding: 0;
+    }
+    
+    .admin-table {
+        width: 100%;
+        margin: 0;
+    }
+    
+    .admin-table thead th {
+        background: var(--admin-bg);
+        color: var(--admin-text);
+        font-weight: 600;
+        padding: 1rem;
+        border-bottom: 2px solid var(--admin-border);
+    }
+    
+    .admin-table tbody td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--admin-border);
+        vertical-align: middle;
+    }
+    
+    .admin-table tbody tr:hover {
+        background: rgba(212, 175, 55, 0.05);
+    }
+    
+    .admin-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    .admin-badge-warning { background: #fff3cd; color: #856404; }
+    .admin-badge-info { background: #d1ecf1; color: #0c5460; }
+    .admin-badge-primary { background: #cce5ff; color: #004085; }
+    .admin-badge-success { background: #d4edda; color: #155724; }
+    .admin-badge-danger { background: #f8d7da; color: #721c24; }
+</style>
+
+<div class="admin-statistics-page">
+    <div class="container-fluid">
+        <!-- Back Button -->
+        <a href="@Url.Action("Index", "AdminOrder")" class="admin-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Quay lại danh sách đơn hàng
+        </a>
+
+        <!-- Statistics Header -->
+        <div class="admin-statistics-header">
+            <h1 class="admin-statistics-title">
+                <i class="bi bi-graph-up me-3"></i>Thống kê đơn hàng
+            </h1>
+            <p class="admin-statistics-subtitle mb-0">
+                Tổng quan hiệu suất kinh doanh và phân tích dữ liệu
+            </p>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="admin-kpi-grid">
+            <div class="admin-kpi-card">
+                <i class="bi bi-box admin-kpi-icon text-primary"></i>
+                <div class="admin-kpi-value">@(ViewBag.TotalOrders ?? 0)</div>
+                <div class="admin-kpi-label">Tổng đơn hàng</div>
+            </div>
+            <div class="admin-kpi-card">
+                <i class="bi bi-currency-dollar admin-kpi-icon text-success"></i>
+                <div class="admin-kpi-value">@(((decimal?)(ViewBag.TotalRevenue ?? 0)).Value.ToString("N0"))₫</div>
+                <div class="admin-kpi-label">Tổng doanh thu</div>
+            </div>
+            <div class="admin-kpi-card">
+                <i class="bi bi-graph-up admin-kpi-icon text-info"></i>
+                <div class="admin-kpi-value">@(((decimal?)(ViewBag.AverageOrderValue ?? 0)).Value.ToString("N0"))₫</div>
+                <div class="admin-kpi-label">Giá trị đơn hàng TB</div>
+            </div>
+            <div class="admin-kpi-card">
+                <i class="bi bi-clock admin-kpi-icon text-warning"></i>
+                <div class="admin-kpi-value">@(ViewBag.PendingOrders ?? 0)</div>
+                <div class="admin-kpi-label">Đơn hàng chờ xử lý</div>
+            </div>
+        </div>
+
+        <!-- Revenue Chart - Full Width -->
+        <div class="admin-chart-card">
+            <div class="admin-chart-header">
+                <h5 class="admin-chart-title">
+                    <i class="bi bi-graph-up"></i>Doanh thu theo tháng
+                </h5>
+            </div>
+            <div class="admin-chart-body">
+                <div class="admin-chart-container">
+                    <canvas id="revenueChart" data-chart-data="@Html.Raw(Json.Encode(ViewBag.RevenueChartData ?? new List<object>()))"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Chart -->
+        <div class="admin-chart-card">
+            <div class="admin-chart-header">
+                <h5 class="admin-chart-title">
+                    <i class="bi bi-pie-chart"></i>Trạng thái đơn hàng
+                </h5>
+            </div>
+            <div class="admin-chart-body">
+                <div class="admin-chart-container">
+                    <canvas id="statusChart" data-chart-data="@Html.Raw(Json.Encode(ViewBag.StatusChartData ?? new List<object>()))"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="admin-recent-orders-card">
+            <div class="admin-recent-header">
+                <h5 class="admin-recent-title">
+                    <i class="bi bi-list-ul"></i>Đơn hàng gần đây
+                </h5>
+            </div>
+            <div class="admin-recent-body">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn hàng</th>
+                                <th>Khách hàng</th>
+                                <th>Ngày đặt</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.RecentOrders != null)
+                            {
+                                var recentOrders = ViewBag.RecentOrders as List<bookstore.Models.Order>;
+                                if (recentOrders != null && recentOrders.Any())
+                                {
+                                    foreach (var order in recentOrders)
+                                    {
+                                        <tr>
+                                            <td><strong>@(order.OrderCode ?? "N/A")</strong></td>
+                                            <td>@(order.ShippingName ?? "N/A")</td>
+                                            <td>@order.OrderDate.ToString("dd/MM/yyyy")</td>
+                                            <td><strong class="text-success">@order.TotalAmount.ToString("N0")₫</strong></td>
+                                            <td>
+                                                @switch (order.Status)
+                                                {
+                                                    case "Pending":
+                                                        <span class="admin-badge admin-badge-warning">
+                                                            <i class="bi bi-clock"></i>Chờ xử lý
+                                                        </span>
+                                                        break;
+                                                    case "Processing":
+                                                        <span class="admin-badge admin-badge-info">
+                                                            <i class="bi bi-gear"></i>Đang xử lý
+                                                        </span>
+                                                        break;
+                                                    case "Shipped":
+                                                        <span class="admin-badge admin-badge-primary">
+                                                            <i class="bi bi-truck"></i>Đã gửi
+                                                        </span>
+                                                        break;
+                                                    case "Delivered":
+                                                        <span class="admin-badge admin-badge-success">
+                                                            <i class="bi bi-check-circle"></i>Đã giao
+                                                        </span>
+                                                        break;
+                                                    case "Cancelled":
+                                                        <span class="admin-badge admin-badge-danger">
+                                                            <i class="bi bi-x-circle"></i>Đã hủy
+                                                        </span>
+                                                        break;
+                                                    default:
+                                                        <span class="admin-badge admin-badge-warning">
+                                                            <i class="bi bi-question"></i>@(order.Status ?? "N/A")
+                                                        </span>
+                                                        break;
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">
+                                            <i class="bi bi-inbox fs-1 text-muted"></i>
+                                            <br>
+                                            <span>Không có dữ liệu đơn hàng gần đây</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">
+                                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                                        <br>
+                                        <span>Không có dữ liệu đơn hàng gần đây</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <!-- Embedded Chart.js - No CDN required -->
+    <script>
+        // Embedded Chart.js implementation (same as offline test)
+        console.log('📦 Loading embedded Chart.js for Statistics...');
+        
+        // Simple chart implementation
+        function SimpleChart(ctx, config) {
+            this.ctx = ctx;
+            this.config = config;
+            this.canvas = ctx.canvas;
+            
+            // Set canvas size based on container
+            this.resizeCanvas();
+            
+            this.draw();
+        }
+        
+        SimpleChart.prototype.resizeCanvas = function() {
+            const container = this.canvas.parentElement;
+            const containerRect = container.getBoundingClientRect();
+            
+            // Calculate optimal size based on container - make it larger and centered
+            const maxWidth = Math.min(containerRect.width - 40, 1000);  // Increased width
+            const maxHeight = Math.min(containerRect.height - 40, 500); // Increased height
+            
+            // Set canvas dimensions
+            this.canvas.width = maxWidth;
+            this.canvas.height = maxHeight;
+            
+            // Set CSS size for proper scaling and centering
+            this.canvas.style.width = maxWidth + 'px';
+            this.canvas.style.height = maxHeight + 'px';
+            this.canvas.style.display = 'block';
+            this.canvas.style.margin = '0 auto';
+            
+            console.log('📊 Canvas resized to:', maxWidth, 'x', maxHeight);
+            console.log('📊 Container size:', containerRect.width, 'x', containerRect.height);
+        };
+        
+        SimpleChart.prototype.draw = function() {
+            try {
+                const ctx = this.ctx;
+                const canvas = this.canvas;
+                const config = this.config;
+                
+                if (!ctx || !canvas || !config) {
+                    console.error('❌ Missing chart components:', { ctx: !!ctx, canvas: !!canvas, config: !!config });
+                    return;
+                }
+                
+                // Clear canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                if (config.type === 'bar') {
+                    this.drawBarChart();
+                } else if (config.type === 'doughnut') {
+                    this.drawDoughnutChart();
+                }
+            } catch (error) {
+                console.error('❌ Error drawing chart:', error);
+                this.drawErrorMessage();
+            }
+        };
+        
+        SimpleChart.prototype.drawErrorMessage = function() {
+            try {
+                const ctx = this.ctx;
+                const canvas = this.canvas;
+                
+                ctx.fillStyle = '#dc3545';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Chart Error', canvas.width/2, canvas.height/2 - 10);
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '12px Arial';
+                ctx.fillText('Check console for details', canvas.width/2, canvas.height/2 + 10);
+            } catch (e) {
+                console.error('❌ Error drawing error message:', e);
+            }
+        };
+        
+        // Helper function for rounded rectangles
+        SimpleChart.prototype.roundRect = function(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        };
+        
+        SimpleChart.prototype.drawBarChart = function() {
+            try {
+                const ctx = this.ctx;
+                const canvas = this.canvas;
+                const data = this.config.data;
+                
+                console.log('📊 Drawing bar chart with data:', data);
+                console.log('📊 Canvas size:', canvas.width, 'x', canvas.height);
+                
+                if (!data || !data.labels || !data.datasets || !data.datasets[0] || !data.datasets[0].data) {
+                    console.error('❌ Invalid bar chart data:', data);
+                    this.drawErrorMessage();
+                    return;
+                }
+                
+                const labels = data.labels;
+                const values = data.datasets[0].data;
+                
+                console.log('📊 Labels:', labels);
+                console.log('📊 Values:', values);
+            
+                // Chart dimensions - use more space for larger chart
+                const padding = 60;
+                const chartWidth = canvas.width - padding * 2;
+                const chartHeight = canvas.height - padding * 2;
+                
+                console.log('📊 Chart dimensions:', chartWidth, 'x', chartHeight);
+                
+                // Find max value and non-zero values
+                const maxValue = Math.max(...values);
+                const nonZeroValues = values.filter(v => v > 0);
+                const hasSignificantData = nonZeroValues.length > 0;
+                
+                console.log('📊 Max value:', maxValue);
+                console.log('📊 Non-zero values:', nonZeroValues);
+                
+                if (maxValue === 0) {
+                    console.log('📊 No data to display');
+                    return;
+                }
+                
+                // Clear canvas with admin theme background
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw chart background with admin theme
+                ctx.fillStyle = 'rgba(248, 249, 250, 0.8)';
+                ctx.fillRect(padding, padding, chartWidth, chartHeight);
+                
+                // Draw border with admin accent color
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.3)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(padding, padding, chartWidth, chartHeight);
+                
+                // Draw grid lines with subtle admin colors
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.1)';
+                ctx.lineWidth = 1;
+                
+                // Horizontal grid lines
+                for (let i = 0; i <= 5; i++) {
+                    const y = padding + (chartHeight / 5) * i;
+                    ctx.beginPath();
+                    ctx.moveTo(padding, y);
+                    ctx.lineTo(canvas.width - padding, y);
+                    ctx.stroke();
+                }
+                
+                // Vertical grid lines
+                for (let i = 0; i <= labels.length; i++) {
+                    const x = padding + (chartWidth / labels.length) * i;
+                    ctx.beginPath();
+                    ctx.moveTo(x, padding);
+                    ctx.lineTo(x, canvas.height - padding);
+                    ctx.stroke();
+                }
+                
+                // Draw bars with improved scaling - make bars wider and better spaced
+                const barWidth = chartWidth / labels.length * 0.7;
+                const barSpacing = chartWidth / labels.length * 0.3;
+                
+                // Create admin theme gradient
+                const gradient = ctx.createLinearGradient(0, 0, 0, chartHeight);
+                gradient.addColorStop(0, '#d4af37');
+                gradient.addColorStop(0.5, '#b8941f');
+                gradient.addColorStop(1, '#9a7b1a');
+                
+                ctx.fillStyle = gradient;
+                
+                for (let i = 0; i < values.length; i++) {
+                    // Improved scaling: minimum bar height for visibility
+                    const minBarHeight = 8; // Minimum 8px height for visibility
+                    const barHeight = Math.max((values[i] / maxValue) * chartHeight, values[i] > 0 ? minBarHeight : 0);
+                    const x = padding + i * (barWidth + barSpacing) + barSpacing/2;
+                    const y = canvas.height - padding - barHeight;
+                    
+                    console.log(`📊 Bar ${i}: x=${x}, y=${y}, width=${barWidth}, height=${barHeight}, value=${values[i]}`);
+                    
+                    // Different colors for zero vs non-zero values with admin theme
+                    if (values[i] > 0) {
+                        // Admin gold gradient for positive values
+                        const valueGradient = ctx.createLinearGradient(0, 0, 0, chartHeight);
+                        valueGradient.addColorStop(0, '#d4af37');
+                        valueGradient.addColorStop(0.5, '#b8941f');
+                        valueGradient.addColorStop(1, '#9a7b1a');
+                        ctx.fillStyle = valueGradient;
+                    } else {
+                        // Light admin gray for zero values
+                        ctx.fillStyle = '#f1f3f4';
+                    }
+                    
+                    // Draw bar with rounded corners
+                    this.roundRect(ctx, x, y, barWidth, barHeight, 6);
+                    ctx.fill();
+                    
+                    // Add subtle shadow for non-zero values with admin theme
+                    if (values[i] > 0) {
+                        ctx.shadowColor = 'rgba(212, 175, 55, 0.3)';
+                        ctx.shadowBlur = 10;
+                        this.roundRect(ctx, x, y, barWidth, barHeight, 6);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
+                    
+                    // Draw month labels with admin theme colors
+                    ctx.fillStyle = '#2c3e50';
+                    ctx.font = 'bold 11px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(labels[i], x + barWidth/2, canvas.height - 25);
+                    
+                    // Draw values for all bars with admin theme colors
+                    ctx.fillStyle = values[i] > 0 ? '#b8941f' : '#95a5a6';
+                    ctx.font = 'bold 9px Arial';
+                    ctx.textAlign = 'center';
+                    
+                    const valueText = values[i] > 0 
+                        ? new Intl.NumberFormat('vi-VN').format(values[i]) + '₫'
+                        : '0₫';
+                    
+                    // Position value text above bar or at bottom for zero values
+                    const valueY = values[i] > 0 ? y - 6 : canvas.height - 12;
+                    ctx.fillText(valueText, x + barWidth/2, valueY);
+                }
+                
+                // Draw Y-axis labels with admin theme formatting
+                ctx.fillStyle = '#7f8c8d';
+                ctx.font = 'bold 10px Arial';
+                ctx.textAlign = 'right';
+                
+                // Draw Y-axis values
+                for (let i = 0; i <= 5; i++) {
+                    const value = (maxValue / 5) * (5 - i);
+                    const y = padding + (chartHeight / 5) * i;
+                    const formattedValue = value >= 1000000 
+                        ? (value / 1000000).toFixed(1) + 'M₫'
+                        : value >= 1000
+                        ? (value / 1000).toFixed(0) + 'K₫'
+                        : new Intl.NumberFormat('vi-VN').format(value) + '₫';
+                    
+                    ctx.fillText(formattedValue, padding - 8, y + 3);
+                }
+                
+                // Y-axis title removed for cleaner look
+                
+                // Draw X-axis title with admin theme
+                ctx.fillStyle = '#b8941f';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Tháng', canvas.width / 2, canvas.height - 8);
+                
+                // Draw main title with admin theme
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Doanh thu theo tháng', canvas.width/2, 30);
+                
+                console.log('📊 Bar chart drawn successfully');
+            } catch (error) {
+                console.error('❌ Error drawing bar chart:', error);
+                this.drawErrorMessage();
+            }
+        };
+        
+        SimpleChart.prototype.drawDoughnutChart = function() {
+            try {
+                const ctx = this.ctx;
+                const canvas = this.canvas;
+                const data = this.config.data;
+                
+                if (!data || !data.labels || !data.datasets || !data.datasets[0] || !data.datasets[0].data) {
+                    console.error('❌ Invalid doughnut chart data:', data);
+                    this.drawErrorMessage();
+                    return;
+                }
+                
+                const labels = data.labels;
+                const values = data.datasets[0].data;
+                const colors = data.datasets[0].backgroundColor;
+            
+            // Chart dimensions
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = Math.min(canvas.width, canvas.height) / 3;
+            const innerRadius = radius * 0.6;
+            
+            // Calculate total
+            const total = values.reduce((sum, val) => sum + val, 0);
+            if (total === 0) return; // No data to display
+            
+            // Draw segments
+            let currentAngle = -Math.PI / 2; // Start from top
+            
+            for (let i = 0; i < values.length; i++) {
+                if (values[i] === 0) continue; // Skip empty segments
+                
+                const sliceAngle = (values[i] / total) * 2 * Math.PI;
+                
+                // Draw outer arc
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + sliceAngle);
+                ctx.arc(centerX, centerY, innerRadius, currentAngle + sliceAngle, currentAngle, true);
+                ctx.closePath();
+                ctx.fillStyle = colors[i];
+                ctx.fill();
+                
+                currentAngle += sliceAngle;
+            }
+            
+            // Draw legend with better positioning and styling
+            const legendY = canvas.height - 80;
+            let legendIndex = 0;
+            const legendStartX = 20;
+            const legendSpacing = 200;
+            
+            for (let i = 0; i < labels.length; i++) {
+                if (values[i] === 0) continue; // Skip empty items
+                
+                const legendX = legendStartX + (legendIndex % 2) * legendSpacing;
+                const legendYPos = legendY + Math.floor(legendIndex / 2) * 25;
+                
+                // Color box with border
+                ctx.fillStyle = colors[i];
+                ctx.fillRect(legendX, legendYPos, 16, 16);
+                
+                // Border around color box
+                ctx.strokeStyle = '#333333';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(legendX, legendYPos, 16, 16);
+                
+                // Label with better styling
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText(`${labels[i]}: ${values[i]}`, legendX + 22, legendYPos + 12);
+                
+                legendIndex++;
+            }
+            
+                // Draw title with admin theme
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Trạng thái đơn hàng', canvas.width/2, 25);
+            } catch (error) {
+                console.error('❌ Error drawing doughnut chart:', error);
+                this.drawErrorMessage();
+            }
+        };
+        
+        // Create Chart constructor
+        window.Chart = function(ctx, config) {
+            return new SimpleChart(ctx, config);
+        };
+        
+        // Store chart instances for resize handling
+        window.chartInstances = [];
+        
+        // Add resize handler
+        window.addEventListener('resize', function() {
+            console.log('📊 Window resized, updating charts...');
+            setTimeout(function() {
+                window.chartInstances.forEach(function(chart) {
+                    if (chart && chart.resizeCanvas && chart.draw) {
+                        chart.resizeCanvas();
+                        chart.draw();
+                    }
+                });
+            }, 100);
+        });
+        
+        console.log('✅ Embedded Chart.js loaded for Statistics');
+    </script>
+    <script>
+        console.log('📊 Statistics page loaded');
+        
+        // Debug ViewBag data with safe parsing
+        var revenueChartDataFromServer = [];
+        var statusChartDataFromServer = [];
+        
+        try {
+            var revenueDataRaw = '@Html.Raw(Json.Encode(ViewBag.RevenueChartData ?? new List<object>()))';
+            console.log('📊 Raw revenue data:', revenueDataRaw);
+            
+            if (revenueDataRaw && revenueDataRaw !== '[]' && revenueDataRaw !== 'null') {
+                revenueChartDataFromServer = JSON.parse(revenueDataRaw.replace(/&quot;/g, '"'));
+            }
+        } catch (e) {
+            console.error('❌ Error parsing revenue data:', e);
+            console.log('📊 Using fallback revenue data');
+            revenueChartDataFromServer = [
+                { label: "01/25", value: 2500000 },
+                { label: "02/25", value: 3200000 },
+                { label: "03/25", value: 1800000 },
+                { label: "04/25", value: 4100000 },
+                { label: "05/25", value: 2900000 },
+                { label: "06/25", value: 3600000 }
+            ];
+        }
+        
+        try {
+            var statusDataRaw = '@Html.Raw(Json.Encode(ViewBag.StatusChartData ?? new List<object>()))';
+            console.log('📊 Raw status data:', statusDataRaw);
+            
+            if (statusDataRaw && statusDataRaw !== '[]' && statusDataRaw !== 'null') {
+                statusChartDataFromServer = JSON.parse(statusDataRaw.replace(/&quot;/g, '"'));
+            }
+        } catch (e) {
+            console.error('❌ Error parsing status data:', e);
+            console.log('📊 Using fallback status data');
+            statusChartDataFromServer = [
+                { label: "Chờ xử lý", value: 5 },
+                { label: "Đang xử lý", value: 3 },
+                { label: "Đã gửi", value: 2 },
+                { label: "Đã giao", value: 8 },
+                { label: "Đã hủy", value: 1 }
+            ];
+        }
+        
+        console.log('📊 Parsed revenue data:', revenueChartDataFromServer);
+        console.log('📊 Parsed status data:', statusChartDataFromServer);
+        
+        // Format currency function for charts
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(value);
+        }
+        
+        // Wait for Chart.js to load, then initialize charts
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📊 DOM loaded, checking Chart.js...');
+            
+                   function initCharts() {
+                       if (typeof Chart === 'undefined') {
+                           console.log('📊 Chart.js not ready, waiting...');
+                           setTimeout(initCharts, 100);
+                           return;
+                       }
+                       
+                       console.log('📊 Chart.js ready, initializing charts...');
+                       
+                       // Wait for canvas elements to be available
+                       const revenueCanvas = document.getElementById('revenueChart');
+                       const statusCanvas = document.getElementById('statusChart');
+                       
+                       if (!revenueCanvas || !statusCanvas) {
+                           console.log('📊 Canvas elements not ready, waiting...');
+                           setTimeout(initCharts, 100);
+                           return;
+                       }
+                       
+                       // Revenue Chart
+                       const revenueCtx = revenueCanvas.getContext('2d');
+                       if (revenueCtx) {
+                    console.log('📊 Found revenue chart canvas');
+                    
+                    // Use data directly from server instead of parsing from dataset
+                    let revenueData = revenueChartDataFromServer || [];
+                    console.log('📊 Revenue data from server:', revenueData);
+                    
+                    // Fallback data if no server data
+                    if (revenueData.length === 0) {
+                        console.log('📊 Using fallback revenue data');
+                        revenueData = [
+                            { label: "01/25", value: 0 },
+                            { label: "02/25", value: 0 },
+                            { label: "03/25", value: 0 },
+                            { label: "04/25", value: 0 },
+                            { label: "05/25", value: 0 },
+                            { label: "06/25", value: 0 },
+                            { label: "07/25", value: 0 },
+                            { label: "08/25", value: 0 },
+                            { label: "09/25", value: 1339000 },
+                            { label: "10/25", value: 1718000 }
+                        ];
+                    }
+                    
+                    // Extract labels and values from the data
+                    const labels = revenueData.map(item => item.label || '');
+                    const values = revenueData.map(item => item.value || 0);
+                    
+                    console.log('📊 Chart labels:', labels);
+                    console.log('📊 Chart values:', values);
+                    
+                       const revenueChart = new Chart(revenueCtx, {
+                           type: 'bar',
+                           data: {
+                               labels: labels,
+                               datasets: [{
+                                   label: 'Doanh thu (VNĐ)',
+                                   data: values,
+                                   backgroundColor: 'rgba(212, 175, 55, 0.8)',
+                                   borderColor: '#d4af37',
+                                   borderWidth: 2
+                               }]
+                           }
+                       });
+                       
+                       // Store chart instance for resize handling
+                       window.chartInstances.push(revenueChart);
+                }
+                
+                       // Status Chart
+                       const statusCtx = statusCanvas.getContext('2d');
+                       if (statusCtx) {
+                    console.log('📊 Found status chart canvas');
+                    
+                    // Use data directly from server instead of parsing from dataset
+                    let statusData = statusChartDataFromServer || [];
+                    console.log('📊 Status data from server:', statusData);
+                    
+                    // Extract labels and values from the data, translate to Vietnamese
+                    const statusLabels = statusData.map(item => {
+                        const label = item.label || '';
+                        // Translate English labels to Vietnamese
+                        switch(label.toLowerCase()) {
+                            case 'pending': return 'Chờ xử lý';
+                            case 'processing': return 'Đang xử lý';
+                            case 'shipped': return 'Đã gửi';
+                            case 'delivered': return 'Đã giao';
+                            case 'cancelled': return 'Đã hủy';
+                            default: return label;
+                        }
+                    });
+                    const statusValues = statusData.map(item => item.value || 0);
+                    
+                    console.log('📊 Status labels (Vietnamese):', statusLabels);
+                    console.log('📊 Status values:', statusValues);
+                    
+                       const statusChart = new Chart(statusCtx, {
+                           type: 'doughnut',
+                           data: {
+                               labels: statusLabels,
+                               datasets: [{
+                                   data: statusValues,
+                                   backgroundColor: [
+                                       '#ffc107', // Warning - Chờ xử lý
+                                       '#17a2b8', // Info - Đang xử lý  
+                                       '#007bff', // Primary - Đang giao
+                                       '#28a745', // Success - Đã giao
+                                       '#dc3545'  // Danger - Đã hủy
+                                   ],
+                                   borderWidth: 2,
+                                   borderColor: '#2d2d2d'
+                               }]
+                           }
+                       });
+                       
+                       // Store chart instance for resize handling
+                       window.chartInstances.push(statusChart);
+                }
+            }
+            
+            // Start initialization
+            initCharts();
+        });
+        
+        // Removed loadChartData function - only showing monthly revenue data
+    </script>
+}

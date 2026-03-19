@@ -1,0 +1,647 @@
+@model IEnumerable<bookstore.Models.Coupon>
+
+@{
+    ViewBag.Title = "Quản lý Coupon";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-coupons-page">
+    <!-- Header Section -->
+    <div class="admin-coupons-header">
+        <div class="admin-header-content">
+            <div class="admin-header-text">
+                <h1 class="admin-title">
+                    <i class="bi bi-ticket-perforated me-3"></i>
+                    @Html.Raw("Quản lý Coupon")
+                </h1>
+                <p class="admin-subtitle">@Html.Raw("Quản lý mã giảm giá và khuyến mãi cho khách hàng")</p>
+            </div>
+            <div class="admin-header-actions">
+                <a href="@Url.Action("Create")" class="admin-btn admin-btn-primary">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    @Html.Raw("Thêm Coupon")
+                </a>
+                <a href="@Url.Action("SeedTestData")" class="admin-btn admin-btn-secondary">
+                    <i class="bi bi-database-add me-2"></i>
+                    @Html.Raw("Tạo Test Data")
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="admin-filters-section">
+        <div class="admin-filters-card">
+            <div class="admin-filters-content">
+                <div class="admin-search-container">
+                    <div class="admin-search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="searchInput" placeholder="Tìm kiếm coupon..." class="admin-search-input">
+                    </div>
+                </div>
+                <div class="admin-filter-container">
+                    <select id="statusFilter" class="admin-filter-select">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="active">Đang hoạt động</option>
+                        <option value="inactive">Không hoạt động</option>
+                        <option value="expired">Đã hết hạn</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Coupons Grid -->
+    <div class="admin-coupons-grid" id="couponsGrid">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var coupon in Model)
+            {
+                <div class="admin-coupon-card" data-status="@(coupon.IsActive ? "active" : "inactive")">
+                    <div class="admin-coupon-header">
+                        <div class="admin-coupon-code">
+                            <span class="admin-coupon-code-text">@coupon.CouponCode</span>
+                        </div>
+                        <div class="admin-coupon-actions">
+                            <a href="@Url.Action("Details", new { id = coupon.CouponId })" class="admin-btn admin-btn-sm admin-btn-info" title="Xem chi tiết">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="@Url.Action("Edit", new { id = coupon.CouponId })" class="admin-btn admin-btn-sm admin-btn-warning" title="Chỉnh sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="@Url.Action("Delete", new { id = coupon.CouponId })" class="admin-btn admin-btn-sm admin-btn-danger" title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-coupon-body">
+                        <div class="admin-coupon-info">
+                            <h3 class="admin-coupon-name">@coupon.CouponName</h3>
+                            <p class="admin-coupon-description">@coupon.Description</p>
+                        </div>
+                        
+                        <div class="admin-coupon-details">
+                            <div class="admin-coupon-detail-row">
+                                <span class="admin-coupon-label">Loại giảm giá:</span>
+                                <span class="admin-coupon-value">
+                                    @if (coupon.DiscountType == "Percentage")
+                                    {
+                                        <span class="admin-badge admin-badge-info">Phần trăm</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-badge admin-badge-success">Số tiền</span>
+                                    }
+                                </span>
+                            </div>
+                            
+                            <div class="admin-coupon-detail-row">
+                                <span class="admin-coupon-label">Giá trị:</span>
+                                <span class="admin-coupon-value admin-coupon-discount">
+                                    @if (coupon.DiscountType == "Percentage")
+                                    {
+                                        @(coupon.DiscountValue.ToString("N0") + "%")
+                                    }
+                                    else
+                                    {
+                                        @(coupon.DiscountValue.ToString("N0") + "₫")
+                                    }
+                                </span>
+                            </div>
+                            
+                            <div class="admin-coupon-detail-row">
+                                <span class="admin-coupon-label">Đơn tối thiểu:</span>
+                                <span class="admin-coupon-value">
+                                    @(coupon.MinimumOrderAmount > 0 ? coupon.MinimumOrderAmount.ToString("N0") + "₫" : "Không yêu cầu")
+                                </span>
+                            </div>
+                            
+                            <div class="admin-coupon-detail-row">
+                                <span class="admin-coupon-label">Giảm tối đa:</span>
+                                <span class="admin-coupon-value">
+                                    @(coupon.MaximumDiscountAmount.HasValue ? coupon.MaximumDiscountAmount.Value.ToString("N0") + "₫" : "Không giới hạn")
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="admin-coupon-stats">
+                            <div class="admin-coupon-stat">
+                                <span class="admin-coupon-stat-label">Đã sử dụng:</span>
+                                <span class="admin-coupon-stat-value">@coupon.UsedCount / @(coupon.UsageLimit > 0 ? coupon.UsageLimit.ToString() : "∞")</span>
+                            </div>
+                            
+                            <div class="admin-coupon-stat">
+                                <span class="admin-coupon-stat-label">Thời gian:</span>
+                                <span class="admin-coupon-stat-value">
+                                    @coupon.StartDate.ToString("dd/MM/yyyy") - @coupon.EndDate.ToString("dd/MM/yyyy")
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-coupon-footer">
+                        <div class="admin-coupon-status">
+                            @if (coupon.IsActive && coupon.StartDate <= DateTime.Now && coupon.EndDate >= DateTime.Now)
+                            {
+                                <span class="admin-badge admin-badge-success">Đang hoạt động</span>
+                            }
+                            else if (coupon.EndDate < DateTime.Now)
+                            {
+                                <span class="admin-badge admin-badge-danger">Đã hết hạn</span>
+                            }
+                            else if (coupon.StartDate > DateTime.Now)
+                            {
+                                <span class="admin-badge admin-badge-warning">Chưa bắt đầu</span>
+                            }
+                            else
+                            {
+                                <span class="admin-badge admin-badge-secondary">Không hoạt động</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="admin-no-coupons">
+                <div class="admin-no-coupons-icon">
+                    <i class="bi bi-ticket-perforated"></i>
+                </div>
+                <h3>Chưa có coupon nào</h3>
+                <p>Hãy tạo coupon đầu tiên để bắt đầu quản lý mã giảm giá</p>
+                <a href="@Url.Action("Create")" class="admin-btn admin-btn-primary">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    @Html.Raw("Tạo Coupon đầu tiên")
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+.admin-coupons-page {
+    background: var(--admin-bg, #f8f9fa);
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.admin-coupons-header {
+    background: linear-gradient(135deg, var(--admin-primary, #1a1a2e), var(--admin-secondary, #16213e));
+    color: white;
+    padding: 2.5rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+.admin-coupons-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: translate(50%, -50%);
+}
+
+.admin-header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.admin-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--admin-accent, #d4af37);
+    display: flex;
+    align-items: center;
+}
+
+.admin-subtitle {
+    font-size: 1.1rem;
+    margin: 0.5rem 0 0 0;
+    opacity: 0.9;
+}
+
+.admin-header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.admin-filters-section {
+    margin-bottom: 2rem;
+}
+
+.admin-filters-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: 1px solid var(--admin-border, #dee2e6);
+}
+
+.admin-filters-content {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.admin-search-container {
+    flex: 1;
+}
+
+.admin-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.admin-search-box i {
+    position: absolute;
+    left: 1rem;
+    color: var(--admin-text-muted, #6c757d);
+    font-size: 1.1rem;
+}
+
+.admin-search-input {
+    width: 100%;
+    padding: 0.875rem 1rem 0.875rem 3rem;
+    border: 2px solid var(--admin-border, #dee2e6);
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: var(--admin-bg, #f8f9fa);
+}
+
+.admin-search-input:focus {
+    outline: none;
+    border-color: var(--admin-accent, #d4af37);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    background: white;
+}
+
+.admin-filter-container {
+    min-width: 200px;
+}
+
+.admin-filter-select {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid var(--admin-border, #dee2e6);
+    border-radius: 10px;
+    font-size: 1rem;
+    background: var(--admin-bg, #f8f9fa);
+    transition: all 0.3s ease;
+}
+
+.admin-filter-select:focus {
+    outline: none;
+    border-color: var(--admin-accent, #d4af37);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    background: white;
+}
+
+.admin-coupons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 1.5rem;
+}
+
+.admin-coupon-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: 1px solid var(--admin-border, #dee2e6);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.admin-coupon-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.admin-coupon-header {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--admin-border, #dee2e6);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-coupon-code {
+    flex: 1;
+}
+
+.admin-coupon-code-text {
+    font-family: 'Courier New', monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--admin-accent, #d4af37);
+    background: rgba(212, 175, 55, 0.1);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    border: 2px solid var(--admin-accent, #d4af37);
+}
+
+.admin-coupon-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.admin-coupon-body {
+    padding: 1.5rem;
+}
+
+.admin-coupon-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--admin-text, #212529);
+    margin: 0 0 0.5rem 0;
+}
+
+.admin-coupon-description {
+    color: var(--admin-text-muted, #6c757d);
+    margin: 0 0 1.5rem 0;
+    line-height: 1.5;
+}
+
+.admin-coupon-details {
+    margin-bottom: 1.5rem;
+}
+
+.admin-coupon-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--admin-border, #dee2e6);
+}
+
+.admin-coupon-detail-row:last-child {
+    border-bottom: none;
+}
+
+.admin-coupon-label {
+    font-weight: 500;
+    color: var(--admin-text-muted, #6c757d);
+    font-size: 0.9rem;
+}
+
+.admin-coupon-value {
+    font-weight: 600;
+    color: var(--admin-text, #212529);
+}
+
+.admin-coupon-discount {
+    color: var(--admin-success, #28a745);
+    font-size: 1.1rem;
+}
+
+.admin-coupon-stats {
+    background: var(--admin-bg, #f8f9fa);
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+}
+
+.admin-coupon-stat {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.admin-coupon-stat:last-child {
+    margin-bottom: 0;
+}
+
+.admin-coupon-stat-label {
+    font-size: 0.9rem;
+    color: var(--admin-text-muted, #6c757d);
+}
+
+.admin-coupon-stat-value {
+    font-weight: 600;
+    color: var(--admin-text, #212529);
+    font-size: 0.9rem;
+}
+
+.admin-coupon-footer {
+    padding: 1rem 1.5rem;
+    background: var(--admin-bg, #f8f9fa);
+    border-top: 1px solid var(--admin-border, #dee2e6);
+}
+
+.admin-coupon-status {
+    display: flex;
+    justify-content: center;
+}
+
+.admin-no-coupons {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: 1px solid var(--admin-border, #dee2e6);
+}
+
+.admin-no-coupons-icon {
+    font-size: 4rem;
+    color: var(--admin-accent, #d4af37);
+    margin-bottom: 1.5rem;
+}
+
+.admin-no-coupons h3 {
+    color: var(--admin-text, #212529);
+    margin-bottom: 1rem;
+}
+
+.admin-no-coupons p {
+    color: var(--admin-text-muted, #6c757d);
+    margin-bottom: 2rem;
+}
+
+/* Badge Styles */
+.admin-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.admin-badge-info {
+    background: rgba(23, 162, 184, 0.1);
+    color: #17a2b8;
+    border: 1px solid rgba(23, 162, 184, 0.2);
+}
+
+.admin-badge-success {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+    border: 1px solid rgba(40, 167, 69, 0.2);
+}
+
+.admin-badge-warning {
+    background: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.2);
+}
+
+.admin-badge-danger {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+    border: 1px solid rgba(220, 53, 69, 0.2);
+}
+
+.admin-badge-secondary {
+    background: rgba(108, 117, 125, 0.1);
+    color: #6c757d;
+    border: 1px solid rgba(108, 117, 125, 0.2);
+}
+
+/* Button Styles */
+.admin-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.admin-btn-primary {
+    background: linear-gradient(135deg, var(--admin-accent, #d4af37), #f4d03f);
+    color: #1a1a2e;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+}
+
+.admin-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    color: #1a1a2e;
+}
+
+.admin-btn-secondary {
+    background: white;
+    color: var(--admin-text, #212529);
+    border: 2px solid var(--admin-border, #dee2e6);
+}
+
+.admin-btn-secondary:hover {
+    background: var(--admin-bg, #f8f9fa);
+    border-color: var(--admin-accent, #d4af37);
+    color: var(--admin-text, #212529);
+}
+
+.admin-btn-sm {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+.admin-btn-info {
+    background: rgba(23, 162, 184, 0.1);
+    color: #17a2b8;
+    border: 1px solid rgba(23, 162, 184, 0.2);
+}
+
+.admin-btn-warning {
+    background: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.2);
+}
+
+.admin-btn-danger {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+    border: 1px solid rgba(220, 53, 69, 0.2);
+}
+
+.admin-btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .admin-coupons-page {
+        padding: 1rem;
+    }
+    
+    .admin-header-content {
+        flex-direction: column;
+        gap: 1.5rem;
+        text-align: center;
+    }
+    
+    .admin-filters-content {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .admin-coupons-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .admin-coupon-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .admin-coupon-actions {
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const couponsGrid = document.getElementById('couponsGrid');
+    const couponCards = document.querySelectorAll('.admin-coupon-card');
+    
+    function filterCoupons() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const statusValue = statusFilter.value;
+        
+        couponCards.forEach(card => {
+            const couponName = card.querySelector('.admin-coupon-name').textContent.toLowerCase();
+            const couponCode = card.querySelector('.admin-coupon-code-text').textContent.toLowerCase();
+            const couponStatus = card.getAttribute('data-status');
+            
+            const matchesSearch = couponName.includes(searchTerm) || couponCode.includes(searchTerm);
+            const matchesStatus = !statusValue || couponStatus === statusValue;
+            
+            if (matchesSearch && matchesStatus) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+    
+    searchInput.addEventListener('input', filterCoupons);
+    statusFilter.addEventListener('change', filterCoupons);
+});
+</script>

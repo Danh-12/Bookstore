@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Bốn Phương</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* Login Layout - Chỉ có Top Bar và Header, không có Navigation */
+        .top-bar {
+            background: linear-gradient(135deg, #1a1a2e, #16213e) !important;
+            font-size: 0.9rem;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: #d4af37 !important;
+            font-size: 1.5rem;
+        }
+        
+        .search-container .form-control {
+            border-radius: 25px 0 0 25px;
+            border-right: none;
+            background-color: #2c2c54;
+            border-color: #40407a;
+            color: #f8f9fa;
+        }
+        
+        .search-container .form-control:focus {
+            background-color: #2c2c54;
+            border-color: #d4af37;
+            color: #f8f9fa;
+            box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+        }
+        
+        .search-container .btn {
+            border-radius: 0 25px 25px 0;
+            background-color: #d4af37;
+            border-color: #d4af37;
+            color: #1a1a2e;
+        }
+        
+        .search-container .btn:hover {
+            background-color: #f4d03f;
+            border-color: #f4d03f;
+            color: #1a1a2e;
+        }
+        
+        .cart-badge, .wishlist-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #d4af37;
+            color: #1a1a2e;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            border-radius: 10px;
+            background-color: #2c2c54;
+        }
+        
+        .dropdown-item {
+            transition: all 0.3s ease;
+            color: #f8f9fa;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #40407a;
+            color: #d4af37;
+        }
+        
+        .dropdown-header {
+            color: #d4af37;
+            font-weight: bold;
+        }
+        
+        /* Dark theme cho body */
+        body {
+            background-color: #0d0f13 !important;
+            color: white;
+        }
+        
+        /* Override Bootstrap bg-light */
+        .bg-light {
+            background-color: #0d0f13 !important;
+        }
+        
+        /* Responsive adjustments */
+        @@media (max-width: 768px) {
+            .search-container {
+                margin: 1rem 0;
+            }
+            
+            .top-bar .text-end {
+                text-align: left !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-dark text-light">
+    <!-- Top Bar -->
+    <div class="top-bar bg-primary text-white py-2">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <small><i class="bi bi-telephone me-2"></i>Hotline: 1900 1234 | <i class="bi bi-envelope me-2"></i>Email: info@bonphuong.com</small>
+                </div>
+                <div class="col-md-6 text-end">
+                    <small><i class="bi bi-truck me-2"></i>Miễn phí vận chuyển đơn hàng từ 300k</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content - Không có Navigation Menu -->
+    <div class="container py-4">
+        @RenderBody()
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-5 mt-5" style="background-color: #1a1a2e; color: #f8f9fa;">
+        <div class="container">
+            <div class="row">
+                <!-- Company Info -->
+                <div class="col-lg-4 mb-4">
+                    <h5 class="mb-3" style="color: #d4af37;">
+                        <i class="bi bi-book-half me-2"></i>Bốn Phương Bookstore
+                    </h5>
+                    <p class="mb-3" style="color: #b8b8b8;">
+                        Kho sách trực tuyến hàng đầu Việt Nam với hàng nghìn đầu sách chất lượng cao, 
+                        giá cả hợp lý và dịch vụ giao hàng tận nơi.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="me-3" style="color: #d4af37;"><i class="bi bi-facebook fs-4"></i></a>
+                        <a href="#" class="me-3" style="color: #d4af37;"><i class="bi bi-instagram fs-4"></i></a>
+                        <a href="#" class="me-3" style="color: #d4af37;"><i class="bi bi-youtube fs-4"></i></a>
+                        <a href="#" style="color: #d4af37;"><i class="bi bi-tiktok fs-4"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h6 class="mb-3" style="color: #d4af37;">Danh mục sách</h6>
+                    <ul class="list-unstyled">
+                        @{
+                            var loginFooterCategories = new bookstore.Models.ApplicationDbContext().Categories.Where(c => c.IsActive).ToList();
+                        }
+                        @foreach (var category in loginFooterCategories)
+                        {
+                            <li><a href="/Product?category=@category.CategoryId" class="text-decoration-none" style="color: #b8b8b8;">@category.CategoryName</a></li>
+                        }
+                        <li><a href="/Product" class="text-decoration-none" style="color: #b8b8b8;">Tất cả sách</a></li>
+                    </ul>
+                </div>
+
+                <!-- Customer Service -->
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h6 class="mb-3" style="color: #d4af37;">Hỗ trợ khách hàng</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/Home/Contact" class="text-decoration-none" style="color: #b8b8b8;">Liên hệ</a></li>
+                        <li><a href="#" class="text-decoration-none" style="color: #b8b8b8;">Hướng dẫn mua hàng</a></li>
+                        <li><a href="#" class="text-decoration-none" style="color: #b8b8b8;">Chính sách đổi trả</a></li>
+                        <li><a href="#" class="text-decoration-none" style="color: #b8b8b8;">Vận chuyển</a></li>
+                        <li><a href="#" class="text-decoration-none" style="color: #b8b8b8;">Thanh toán</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="col-lg-4 mb-4">
+                    <h6 class="mb-3" style="color: #d4af37;">Thông tin liên hệ</h6>
+                    <div class="contact-info">
+                        <p class="mb-2" style="color: #b8b8b8;">
+                            <i class="bi bi-geo-alt me-2" style="color: #d4af37;"></i>
+                            123 Đường ABC, Quận XYZ, TP.HCM
+                        </p>
+                        <p class="mb-2" style="color: #b8b8b8;">
+                            <i class="bi bi-telephone me-2" style="color: #d4af37;"></i>
+                            Hotline: 1900 1234
+                        </p>
+                        <p class="mb-2" style="color: #b8b8b8;">
+                            <i class="bi bi-envelope me-2" style="color: #d4af37;"></i>
+                            Email: info@bonphuong.com
+                        </p>
+                        <p class="mb-2" style="color: #b8b8b8;">
+                            <i class="bi bi-clock me-2" style="color: #d4af37;"></i>
+                            Giờ làm việc: 8:00 - 22:00 (T2-CN)
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Bottom Footer -->
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0" style="color: #b8b8b8;">
+                        &copy; @DateTime.Now.Year Bốn Phương Bookstore. Tất cả quyền được bảo lưu.
+                    </p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <div class="payment-methods">
+                        <span class="me-3" style="color: #b8b8b8;">Chấp nhận thanh toán:</span>
+                        <i class="bi bi-credit-card me-2 fs-5" style="color: #d4af37;"></i>
+                        <i class="bi bi-paypal me-2 fs-5" style="color: #d4af37;"></i>
+                        <i class="bi bi-bank me-2 fs-5" style="color: #d4af37;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/main")
+    <!-- Bootstrap 5 with Popper included -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    @RenderSection("scripts", required: false)
+
+    <script>
+        // Cart functionality is now handled by main.js
+        console.log('Cart system initialized via main.js');
+
+        // Handle unhandled promise rejections (like onboarding.js errors)
+        window.addEventListener('unhandledrejection', function(event) {
+            // Suppress Chrome extension errors
+            if (event.reason && typeof event.reason === 'string' && event.reason.includes('chrome-extension://')) {
+                event.preventDefault();
+                return;
+            }
+            
+            // Suppress undefined errors
+            if (event.reason === undefined) {
+                event.preventDefault();
+                return;
+            }
+            
+            // Log other errors for debugging
+            console.warn('Unhandled promise rejection:', event.reason);
+        });
+
+        // Initialize Bootstrap dropdowns
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'));
+                var dropdownList = dropdownElementList.map(function (dropdownToggleEl) {
+                    return new bootstrap.Dropdown(dropdownToggleEl);
+                });
+            } catch (error) {
+                console.warn('Bootstrap dropdown initialization failed:', error);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+@model IEnumerable<bookstore.Models.Product>
+
+@{
+    ViewBag.Title = "Quản lý sách";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<!-- Admin Book Management Page -->
+<div class="admin-book-page">
+    <!-- Hero Section -->
+    <div class="admin-book-hero-section">
+        <div class="container-fluid">
+            <div class="admin-book-hero-content">
+                <div class="admin-book-header-main">
+                    <h1 class="admin-book-hero-title">
+                        <i class="bi bi-book-half admin-book-hero-icon"></i>
+                        Quản lý sách
+                    </h1>
+                    <p class="admin-book-hero-subtitle">Quản lý danh sách sách trong hệ thống</p>
+                </div>
+                <div class="admin-book-stats">
+                    <div class="admin-stat-item">
+                        <div class="admin-stat-number">@(Model?.Count() ?? 0)</div>
+                        <div class="admin-stat-label">Tổng sách</div>
+                    </div>
+                    <div class="admin-stat-item">
+                        <div class="admin-stat-number">@(Model?.Where(p => p.IsActive).Count() ?? 0)</div>
+                        <div class="admin-stat-label">Đang bán</div>
+                    </div>
+                    <div class="admin-book-actions">
+                        <a href="@Url.Action("Create")" class="btn-add-book">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            <span>Thêm sách mới</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container-fluid admin-book-content-container">
+        <!-- Filter Section -->
+        <div class="admin-book-filter-card">
+            <div class="filter-header">
+                <h3 class="filter-title">
+                    <i class="bi bi-funnel filter-icon"></i>
+                    Bộ lọc tìm kiếm
+                </h3>
+            </div>
+            <form method="get" class="filter-form">
+                <div class="filter-grid">
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <i class="bi bi-search me-2"></i>Tìm kiếm
+                        </label>
+                        <input type="text" class="filter-input" name="search" value="@ViewBag.Search" placeholder="Tên sách, tác giả, ISBN...">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <i class="bi bi-tags me-2"></i>Thể loại
+                        </label>
+                        <select class="filter-select" name="categoryId">
+                            <option value="0">Tất cả thể loại</option>
+                            @foreach (var category in ViewBag.Categories)
+                            {
+                                <option value="@category.CategoryId" @(ViewBag.CategoryId == category.CategoryId ? "selected" : "")>
+                                    @category.CategoryName
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button type="submit" class="btn-filter-search">
+                            <i class="bi bi-search me-2"></i>
+                            <span>Tìm kiếm</span>
+                        </button>
+                        <a href="@Url.Action("Index", new { showAll = true })" class="btn-filter-show-all">
+                            <i class="bi bi-list-ul me-2"></i>
+                            <span>Hiển thị tất cả</span>
+                        </a>
+                        <a href="@Url.Action("Index")" class="btn-filter-reset">
+                            <i class="bi bi-arrow-clockwise me-2"></i>
+                            <span>Reset</span>
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results Info -->
+        <div class="admin-book-results-info">
+            <div class="results-summary">
+                <span class="results-text">
+                    @if (ViewBag.FilteredBooks != ViewBag.TotalBooks)
+                    {
+                        <text>Hiển thị @ViewBag.FilteredBooks trong tổng số @ViewBag.TotalBooks sách</text>
+                    }
+                    else
+                    {
+                        <text>Hiển thị tất cả @ViewBag.TotalBooks sách trong hệ thống</text>
+                    }
+                </span>
+            </div>
+        </div>
+
+        <!-- Books Grid -->
+        <div class="admin-books-grid">
+            @foreach (var product in Model)
+            {
+                <div class="admin-book-card">
+                    <!-- Book Image Section -->
+                    <div class="book-image-section">
+                        @if (!string.IsNullOrEmpty(product.Images))
+                        {
+                            <img src="@product.Images" class="book-image-modern" alt="@product.ProductName" onerror="this.src='/Content/assets/img/placeholder.png'">
+                        }
+                        else
+                        {
+                            <div class="book-placeholder">
+                                <i class="bi bi-book book-placeholder-icon"></i>
+                            </div>
+                        }
+                        <!-- Status Badge -->
+                        <div class="book-status-badge book-status-@(product.IsActive ? "active" : "inactive")">
+                            <i class="bi bi-@(product.IsActive ? "check-circle" : "x-circle") me-1"></i>
+                            @(product.IsActive ? "Hoạt động" : "Ngừng bán")
+                        </div>
+                        <!-- Quick Actions Overlay -->
+                        <div class="book-quick-actions">
+                            <a href="@Url.Action("Details", new { id = product.ProductId })" class="quick-action-btn quick-action-view" title="Xem chi tiết">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="@Url.Action("Edit", new { id = product.ProductId })" class="quick-action-btn quick-action-edit" title="Chỉnh sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="@Url.Action("Delete", new { id = product.ProductId })" class="quick-action-btn quick-action-delete" title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Book Info Section -->
+                    <div class="book-info-section">
+                        <h4 class="book-title-modern">@product.ProductName</h4>
+                        <p class="book-code">Mã SP: @product.ProductCode</p>
+                        
+                        <div class="book-details-grid">
+                            <div class="book-detail-item">
+                                <span class="detail-label">Giá bán:</span>
+                                <span class="detail-value book-price-modern">@product.ProductPrice.ToString("N0")₫</span>
+                            </div>
+                            <div class="book-detail-item">
+                                <span class="detail-label">ISBN:</span>
+                                <span class="detail-value">@product.ISBN</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="book-actions">
+                            <a href="@Url.Action("Details", new { id = product.ProductId })" class="btn-book-action btn-book-view">
+                                <i class="bi bi-eye me-2"></i>
+                                <span>Xem</span>
+                            </a>
+                            <a href="@Url.Action("Edit", new { id = product.ProductId })" class="btn-book-action btn-book-edit">
+                                <i class="bi bi-pencil me-2"></i>
+                                <span>Sửa</span>
+                            </a>
+                            <a href="@Url.Action("Delete", new { id = product.ProductId })" class="btn-book-action btn-book-delete">
+                                <i class="bi bi-trash me-2"></i>
+                                <span>Xóa</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <!-- Empty State -->
+            <div class="admin-empty-books-section">
+                <div class="admin-empty-books-content">
+                    <div class="admin-empty-icon-container">
+                        <i class="bi bi-books admin-empty-books-icon"></i>
+                        <div class="admin-empty-icon-glow"></div>
+                    </div>
+                    <h3 class="admin-empty-books-title">Không tìm thấy sách nào</h3>
+                    <p class="admin-empty-books-subtitle">Hãy thử thay đổi bộ lọc hoặc thêm sách mới vào hệ thống</p>
+                    <div class="admin-empty-books-actions">
+                        <a href="@Url.Action("Create")" class="btn-empty-add-book">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            <span>Thêm sách đầu tiên</span>
+                        </a>
+                        <a href="@Url.Action("Index")" class="btn-empty-reset-filter">
+                            <i class="bi bi-arrow-clockwise me-2"></i>
+                            <span>Reset bộ lọc</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+        <!-- Navigation Actions -->
+        <div class="admin-book-navigation">
+            <a href="@Url.Action("Index", "AdminOrder")" class="btn-back-dashboard">
+                <i class="bi bi-arrow-left me-2"></i>
+                <span>Quay lại Admin Dashboard</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+

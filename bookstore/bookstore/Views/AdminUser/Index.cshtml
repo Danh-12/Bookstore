@@ -1,0 +1,464 @@
+@model IEnumerable<bookstore.Models.ApplicationUser>
+
+@{
+    ViewBag.Title = "Quản lý tài khoản";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .admin-users-page {
+        background: var(--admin-bg);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .admin-users-header {
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .admin-users-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--admin-accent);
+    }
+    
+    .admin-users-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .admin-add-btn {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .admin-add-btn:hover {
+        background: linear-gradient(135deg, #f4d03f, var(--admin-accent));
+        color: var(--admin-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .admin-filters-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+        border: none;
+        overflow: hidden;
+    }
+    
+    .admin-filters-header {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+        padding: 1.5rem 2rem;
+        border-bottom: none;
+    }
+    
+    .admin-filters-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .admin-filters-body {
+        padding: 2rem;
+    }
+    
+    .admin-users-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .admin-user-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: none;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .admin-user-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+    }
+    
+    .admin-user-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .admin-user-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0 auto 1rem auto;
+    }
+    
+    .admin-user-email {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 0.5rem;
+    }
+    
+    .admin-user-roles {
+        margin-bottom: 1rem;
+    }
+    
+    .admin-user-role {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin: 0.25rem;
+    }
+    
+    .admin-user-status {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .admin-user-status.active {
+        background: linear-gradient(135deg, #d4edda, #c3e6cb);
+        color: #155724;
+    }
+    
+    .admin-user-status.inactive {
+        background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+        color: #721c24;
+    }
+    
+    .admin-user-date {
+        color: var(--admin-text-muted);
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .admin-user-actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .admin-user-btn {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        transition: all 0.3s ease;
+        border: none;
+    }
+    
+    .admin-user-btn-info {
+        background: linear-gradient(135deg, #17a2b8, #138496);
+        color: white;
+    }
+    
+    .admin-user-btn-warning {
+        background: linear-gradient(135deg, #ffc107, #e0a800);
+        color: #212529;
+    }
+    
+    .admin-user-btn-danger {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+    }
+    
+    .admin-user-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    
+    .admin-no-users {
+        text-align: center;
+        padding: 3rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    
+    .admin-no-users-icon {
+        font-size: 4rem;
+        color: var(--admin-text-muted);
+        margin-bottom: 1rem;
+    }
+    
+    .admin-pagination {
+        display: flex;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+    
+    .admin-page-link {
+        background: white;
+        color: var(--admin-text);
+        border: 2px solid var(--admin-border);
+        padding: 0.75rem 1rem;
+        margin: 0 0.25rem;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .admin-page-link:hover {
+        background: var(--admin-accent);
+        color: var(--admin-primary);
+        border-color: var(--admin-accent);
+    }
+    
+    .admin-page-link.active {
+        background: var(--admin-accent);
+        color: var(--admin-primary);
+        border-color: var(--admin-accent);
+    }
+</style>
+
+<div class="admin-users-page">
+    <div class="container-fluid">
+        <!-- Users Header -->
+        <div class="admin-users-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="admin-users-title">
+                        <i class="bi bi-people-fill me-3"></i>Quản lý tài khoản
+                    </h1>
+                    <p class="admin-users-subtitle mb-0">
+                        Quản lý và theo dõi tất cả tài khoản người dùng trong hệ thống
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="@Url.Action("Create")" class="admin-add-btn">
+                        <i class="bi bi-person-plus"></i>
+                        Thêm tài khoản mới
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+        <div class="admin-filters-card">
+            <div class="admin-filters-header">
+                <h5 class="admin-filters-title">
+                    <i class="bi bi-funnel"></i>Bộ lọc và tìm kiếm
+                </h5>
+            </div>
+            <div class="admin-filters-body">
+        <div class="row">
+            <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label for="searchInput" class="form-label fw-semibold">Tìm kiếm:</label>
+                            <input type="text" id="searchInput" class="form-control" placeholder="Nhập email hoặc tên người dùng...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label for="roleFilter" class="form-label fw-semibold">Lọc theo vai trò:</label>
+                    <select id="roleFilter" class="form-select">
+                                <option value="">Tất cả vai trò</option>
+                        <option value="Admin">Admin</option>
+                        <option value="User">User</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-2">
+                        <div class="form-group mb-3">
+                    <label class="form-label">&nbsp;</label>
+                            <button type="button" class="btn btn-outline-secondary w-100" onclick="clearFilters()">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Xóa bộ lọc
+                    </button>
+                        </div>
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Grid -->
+        <div class="admin-users-grid" id="usersGrid">
+        @foreach (var user in Model)
+        {
+                <div class="admin-user-card" data-user-email="@user.Email.ToLower()" data-user-roles="@string.Join(",", ViewBag.UserRoles[user.Id] ?? new List<string>())">
+                    <div class="card-body text-center p-4">
+                        <!-- User Avatar -->
+                        <div class="admin-user-avatar">
+                            @user.Email.Substring(0, 1).ToUpper()
+                        </div>
+
+                        <!-- User Info -->
+                        <div class="admin-user-email">@user.Email</div>
+                        
+                        <!-- User Roles -->
+                        <div class="admin-user-roles">
+                            @if (ViewBag.UserRoles[user.Id] != null)
+                            {
+                                foreach (var role in ViewBag.UserRoles[user.Id])
+                                {
+                                    <span class="admin-user-role">@role</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="admin-user-role">User</span>
+                            }
+                        </div>
+
+                        <!-- User Status -->
+                        <div class="admin-user-status @(user.LockoutEnabled && user.LockoutEndDateUtc > DateTime.UtcNow ? "inactive" : "active")">
+                            @if (user.LockoutEnabled && user.LockoutEndDateUtc > DateTime.UtcNow)
+                            {
+                                <i class="bi bi-lock-fill"></i>@Html.Raw("Bị khóa")
+                            }
+                            else
+                            {
+                                <i class="bi bi-unlock-fill"></i>@Html.Raw("Hoạt động")
+                            }
+                        </div>
+
+                        <!-- Registration Date -->
+                        <div class="admin-user-date">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            @Html.Raw("Đăng ký"): @user.CreatedAt.ToString("dd/MM/yyyy")
+                        </div>
+
+                        <!-- User Actions -->
+                        <div class="admin-user-actions">
+                            <a href="@Url.Action("Details", new { id = user.Id })" class="admin-user-btn admin-user-btn-info">
+                                <i class="bi bi-eye"></i>@Html.Raw("Chi tiết")
+                            </a>
+                            <a href="@Url.Action("Edit", new { id = user.Id })" class="admin-user-btn admin-user-btn-warning">
+                                <i class="bi bi-pencil"></i>@Html.Raw("Sửa")
+                            </a>
+                            <a href="@Url.Action("Delete", new { id = user.Id })" class="admin-user-btn admin-user-btn-danger">
+                                <i class="bi bi-trash"></i>@Html.Raw("Xóa")
+                            </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- No Users Message -->
+        <div id="noUsersMessage" class="admin-no-users" style="display: none;">
+            <i class="bi bi-person-x admin-no-users-icon"></i>
+            <h4 class="mt-3 text-muted">@Html.Raw("Không tìm thấy tài khoản nào")</h4>
+            <p class="text-muted">@Html.Raw("Hãy thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.")</p>
+    </div>
+
+    <!-- Pagination -->
+        <div class="admin-pagination">
+        <nav aria-label="User pagination">
+                <a href="#" class="admin-page-link" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                <a href="#" class="admin-page-link active">1</a>
+                <a href="#" class="admin-page-link">2</a>
+                <a href="#" class="admin-page-link">3</a>
+                <a href="#" class="admin-page-link" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+        </nav>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', function() {
+        filterUsers();
+    });
+
+    // Role filter functionality
+    document.getElementById('roleFilter').addEventListener('change', function() {
+        filterUsers();
+    });
+
+    function filterUsers() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const roleFilter = document.getElementById('roleFilter').value;
+        const userCards = document.querySelectorAll('[data-user-email]');
+        let visibleCount = 0;
+
+        userCards.forEach(card => {
+            const userEmail = card.getAttribute('data-user-email');
+            const userRoles = card.getAttribute('data-user-roles');
+            
+            const matchesSearch = userEmail.includes(searchTerm);
+            const matchesRole = !roleFilter || userRoles.includes(roleFilter);
+            
+            if (matchesSearch && matchesRole) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        // Show/hide no users message
+        const noUsersMessage = document.getElementById('noUsersMessage');
+        if (visibleCount === 0) {
+            noUsersMessage.style.display = 'block';
+        } else {
+            noUsersMessage.style.display = 'none';
+        }
+    }
+
+    function clearFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('roleFilter').value = '';
+        filterUsers();
+    }
+
+    // Initialize filters on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        filterUsers();
+    });
+</script>

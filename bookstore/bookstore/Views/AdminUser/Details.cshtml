@@ -1,0 +1,493 @@
+@model bookstore.Models.ApplicationUser
+
+@{
+    ViewBag.Title = "Chi tiết tài khoản";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .admin-user-details-page {
+        background: var(--admin-bg);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .admin-user-details-header {
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .admin-user-details-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--admin-accent);
+    }
+    
+    .admin-user-details-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .admin-back-btn {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        margin-bottom: 2rem;
+    }
+    
+    .admin-back-btn:hover {
+        background: linear-gradient(135deg, #f4d03f, var(--admin-accent));
+        color: var(--admin-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .admin-user-details-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: none;
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+    
+    .admin-user-details-header-card {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+        padding: 1.5rem 2rem;
+        border-bottom: none;
+    }
+    
+    .admin-user-details-title-card {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .admin-user-details-body {
+        padding: 2rem;
+    }
+    
+    .admin-user-profile {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 4px solid var(--admin-accent);
+    }
+    
+    .admin-user-avatar-large {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--admin-primary);
+        font-size: 2rem;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        flex-shrink: 0;
+    }
+    
+    .admin-user-profile-info {
+        flex: 1;
+    }
+    
+    .admin-user-profile-email {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 0.5rem;
+    }
+    
+    .admin-user-profile-username {
+        color: var(--admin-text-muted);
+        margin-bottom: 1rem;
+    }
+    
+    .admin-user-profile-roles {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+    }
+    
+    .admin-user-profile-role {
+        background: var(--admin-accent);
+        color: var(--admin-primary);
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .admin-user-profile-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    .admin-user-profile-status.active {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .admin-user-profile-status.inactive {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .admin-user-profile-status.pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .admin-info-section {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 4px solid var(--admin-accent);
+    }
+    
+    .admin-info-section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .admin-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .admin-info-item {
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .admin-info-label {
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .admin-info-value {
+        color: var(--admin-text-muted);
+        font-size: 1rem;
+        word-break: break-all;
+    }
+    
+    .admin-info-value code {
+        background: #f8f9fa;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        color: #e83e8c;
+    }
+    
+    .admin-badge {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-weight: 600;
+    }
+    
+    .admin-badge-success {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .admin-badge-warning {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .admin-badge-info {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+    
+    .admin-badge-secondary {
+        background: #e2e3e5;
+        color: #383d41;
+    }
+    
+    .admin-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .admin-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .admin-btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .admin-btn-secondary:hover {
+        background: #5a6268;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+    }
+    
+    .admin-btn-warning {
+        background: linear-gradient(135deg, #ffc107, #e0a800);
+        color: #212529;
+    }
+    
+    .admin-btn-warning:hover {
+        background: linear-gradient(135deg, #e0a800, #ffc107);
+        color: #212529;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+    }
+    
+    .admin-btn-danger {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+    }
+    
+    .admin-btn-danger:hover {
+        background: linear-gradient(135deg, #c82333, #dc3545);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+    
+    .admin-btn:disabled {
+        background: #6c757d;
+        color: #adb5bd;
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+    
+    .admin-btn:disabled:hover {
+        transform: none;
+        box-shadow: none;
+    }
+</style>
+
+<div class="admin-user-details-page">
+    <div class="container">
+        <!-- Back Button -->
+        <a href="@Url.Action("Index")" class="admin-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            @Html.Raw("Quay lại danh sách")
+        </a>
+
+        <!-- Header -->
+        <div class="admin-user-details-header">
+            <h1 class="admin-user-details-title">
+                <i class="bi bi-person"></i>
+                @Html.Raw("Chi tiết tài khoản")
+            </h1>
+            <p class="admin-user-details-subtitle">
+                @Html.Raw("Thông tin chi tiết về tài khoản:") <strong>@Model.Email</strong>
+            </p>
+        </div>
+
+        <!-- Details Card -->
+        <div class="admin-user-details-card">
+            <div class="admin-user-details-header-card">
+                <h3 class="admin-user-details-title-card">
+                    <i class="bi bi-person"></i>
+                    @Html.Raw("Thông tin tài khoản")
+                </h3>
+            </div>
+            
+            <div class="admin-user-details-body">
+                <!-- User Profile -->
+                <div class="admin-user-profile">
+                    <div class="admin-user-avatar-large">
+                        @Model.Email.Substring(0, 1).ToUpper()
+                    </div>
+                    <div class="admin-user-profile-info">
+                        <div class="admin-user-profile-email">@Model.Email</div>
+                        <div class="admin-user-profile-username">@Model.UserName</div>
+                        <div class="admin-user-profile-roles">
+                            @if (ViewBag.UserRoles != null && ((List<string>)ViewBag.UserRoles).Any())
+                            {
+                                foreach (var role in (List<string>)ViewBag.UserRoles)
+                                {
+                                    <span class="admin-user-profile-role">@role</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="admin-user-profile-role">@Html.Raw("Chưa phân quyền")</span>
+                            }
+                        </div>
+                        <div class="admin-user-profile-status @(Model.LockoutEnabled && Model.LockoutEndDateUtc.HasValue && Model.LockoutEndDateUtc > DateTime.UtcNow ? "inactive" : Model.EmailConfirmed ? "active" : "pending")">
+                            @if (Model.LockoutEnabled && Model.LockoutEndDateUtc.HasValue && Model.LockoutEndDateUtc > DateTime.UtcNow)
+                            {
+                                <i class="bi bi-lock-fill"></i>@Html.Raw("Bị khóa")
+                            }
+                            else if (Model.EmailConfirmed)
+                            {
+                                <i class="bi bi-check-circle-fill"></i>@Html.Raw("Hoạt động")
+                            }
+                            else
+                            {
+                                <i class="bi bi-clock-fill"></i>@Html.Raw("Chưa xác nhận email")
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Basic Information Section -->
+                <div class="admin-info-section">
+                    <h4 class="admin-info-section-title">
+                        <i class="bi bi-info-circle"></i>
+                        @Html.Raw("Thông tin cơ bản")
+                    </h4>
+                    <div class="admin-info-grid">
+                        <div class="admin-info-item">
+                            <div class="admin-info-label">@Html.Raw("Email")</div>
+                            <div class="admin-info-value">@Model.Email</div>
+                        </div>
+                        <div class="admin-info-item">
+                            <div class="admin-info-label">@Html.Raw("Tên đăng nhập")</div>
+                            <div class="admin-info-value">@Model.UserName</div>
+                        </div>
+                        <div class="admin-info-item">
+                            <div class="admin-info-label">@Html.Raw("ID tài khoản")</div>
+                            <div class="admin-info-value"><code>@Model.Id</code></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Status Section -->
+                <div class="admin-info-section">
+                    <h4 class="admin-info-section-title">
+                        <i class="bi bi-shield-check"></i>
+                        @Html.Raw("Trạng thái tài khoản")
+                    </h4>
+                    <div class="admin-info-grid">
+                        <div class="admin-info-item">
+                            <div class="admin-info-label">@Html.Raw("Email đã xác nhận")</div>
+                            <div class="admin-info-value">
+                                @if (Model.EmailConfirmed)
+                                {
+                                    <span class="admin-badge admin-badge-success">@Html.Raw("Đã xác nhận")</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-badge admin-badge-warning">@Html.Raw("Chưa xác nhận")</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="admin-info-item">
+                            <div class="admin-info-label">@Html.Raw("Cho phép khóa tài khoản")</div>
+                            <div class="admin-info-value">
+                                @if (Model.LockoutEnabled)
+                                {
+                                    <span class="admin-badge admin-badge-info">@Html.Raw("Có")</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-badge admin-badge-secondary">@Html.Raw("Không")</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="admin-info-item">
+                            <div class="admin-info-label">@Html.Raw("Ngày hết hạn khóa")</div>
+                            <div class="admin-info-value">
+                                @if (Model.LockoutEndDateUtc.HasValue)
+                                {
+                                    @Model.LockoutEndDateUtc.Value.ToString("dd/MM/yyyy HH:mm")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">@Html.Raw("Không có")</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="admin-info-item">
+                            <div class="admin-info-label">@Html.Raw("Số lần đăng nhập sai")</div>
+                            <div class="admin-info-value">@Model.AccessFailedCount</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="admin-actions">
+                    <a href="@Url.Action("Index")" class="admin-btn admin-btn-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        @Html.Raw("Quay lại danh sách")
+                    </a>
+                    <a href="@Url.Action("Edit", new { id = Model.Id })" class="admin-btn admin-btn-warning">
+                        <i class="bi bi-pencil"></i>
+                        @Html.Raw("Sửa thông tin")
+                    </a>
+                    @if (Model.Email != User.Identity.Name)
+                    {
+                        <a href="@Url.Action("Delete", new { id = Model.Id })" class="admin-btn admin-btn-danger">
+                            <i class="bi bi-trash"></i>
+                            @Html.Raw("Xóa tài khoản")
+                        </a>
+                    }
+                    else
+                    {
+                        <button class="admin-btn" disabled title="@Html.Raw("Không thể xóa chính mình")">
+                            <i class="bi bi-person-x"></i>
+                            @Html.Raw("Xóa tài khoản")
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

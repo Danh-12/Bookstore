@@ -1,0 +1,418 @@
+@model IEnumerable<bookstore.Models.ProductReview>
+
+@{
+    ViewBag.Title = "Đánh giá sản phẩm";
+    var product = ViewBag.Product as bookstore.Models.Product;
+    var averageRating = ViewBag.AverageRating as double? ?? 0;
+    var totalReviews = ViewBag.TotalReviews as int? ?? 0;
+}
+
+<div class="product-reviews-page">
+    <div class="container py-4">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="reviews-breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Product")">Sản phẩm</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Details", "Product", new { id = product.ProductId })">@product.ProductName</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Đánh giá</li>
+            </ol>
+        </nav>
+
+        <!-- Product Info -->
+        <div class="product-reviews-header">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    @if (!string.IsNullOrEmpty(product.Images))
+                    {
+                        <img src="@product.Images" class="product-reviews-image" alt="@product.ProductName">
+                    }
+                    else
+                    {
+                        <img src="/Content/assets/img/placeholder.png" class="product-reviews-image" alt="@product.ProductName">
+                    }
+                </div>
+                <div class="col-md-9">
+                    <h2 class="product-reviews-title">@product.ProductName</h2>
+                    <div class="rating-summary">
+                        <div class="average-rating">
+                            <span class="rating-number">@averageRating.ToString("F1")</span>
+                            <div class="stars">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= averageRating)
+                                    {
+                                        <i class="bi bi-star-fill"></i>
+                                    }
+                                    else if (i - averageRating < 1)
+                                    {
+                                        <i class="bi bi-star-half"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-star"></i>
+                                    }
+                                }
+                            </div>
+                        </div>
+                        <p class="total-reviews">Dựa trên @totalReviews đánh giá</p>
+                    </div>
+                    <a href="@Url.Action("Create", "Review", new { productId = product.ProductId })" class="btn btn-primary-custom">
+                        <i class="bi bi-pencil me-2"></i>Viết đánh giá
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews List -->
+        <div class="reviews-list-section">
+            <h3 class="section-title">Đánh giá của khách hàng</h3>
+            
+            @if (Model != null && Model.Any())
+            {
+                <div class="reviews-container">
+                    @foreach (var review in Model)
+                    {
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="reviewer-info">
+                                    <div class="reviewer-avatar">
+                                        <i class="bi bi-person-circle"></i>
+                                    </div>
+                                    <div class="reviewer-details">
+                                        <h5 class="reviewer-name">@review.User.UserName</h5>
+                                        <div class="review-meta">
+                                            <div class="review-rating">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    if (i <= review.Rating)
+                                                    {
+                                                        <i class="bi bi-star-fill"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="bi bi-star"></i>
+                                                    }
+                                                }
+                                            </div>
+                                            <span class="review-date">@review.CreatedAt.ToString("dd/MM/yyyy")</span>
+                                            @if (review.IsVerifiedPurchase)
+                                            {
+                                                <span class="verified-purchase">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>Xác nhận mua hàng
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="review-content">
+                                @if (!string.IsNullOrEmpty(review.Title))
+                                {
+                                    <h6 class="review-title">@review.Title</h6>
+                                }
+                                
+                                <p class="review-text">@review.ReviewText</p>
+                            </div>
+                            
+                            <div class="review-footer">
+                                <button class="btn-helpful" data-review-id="@review.ReviewId">
+                                    <i class="bi bi-hand-thumbs-up me-1"></i>
+                                    Hữu ích (@review.HelpfulCount)
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="no-reviews">
+                    <div class="no-reviews-content">
+                        <i class="bi bi-chat-square-text"></i>
+                        <h4>Chưa có đánh giá nào</h4>
+                        <p>Hãy là người đầu tiên đánh giá sản phẩm này!</p>
+                        <a href="@Url.Action("Create", "Review", new { productId = product.ProductId })" class="btn btn-primary-custom">
+                            <i class="bi bi-pencil me-2"></i>Viết đánh giá đầu tiên
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Mark review as helpful
+            $('.btn-helpful').click(function() {
+                var reviewId = $(this).data('review-id');
+                var button = $(this);
+                
+                $.ajax({
+                    url: '@Url.Action("MarkHelpful", "Review")',
+                    type: 'POST',
+                    data: { reviewId: reviewId },
+                    success: function(response) {
+                        if (response.success) {
+                            button.html('<i class="bi bi-hand-thumbs-up-fill me-1"></i>Hữu ích (' + response.count + ')');
+                            button.addClass('helpful-active');
+                        }
+                    },
+                    error: function() {
+                        console.log('Error marking review as helpful');
+                    }
+                });
+            });
+        });
+    </script>
+
+    <style>
+        .product-reviews-page {
+            background-color: var(--primary-dark);
+            min-height: 100vh;
+        }
+
+        .reviews-breadcrumb {
+            margin-bottom: 2rem;
+        }
+
+        .reviews-breadcrumb .breadcrumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .reviews-breadcrumb .breadcrumb-item a {
+            color: var(--accent-gold);
+            text-decoration: none;
+        }
+
+        .reviews-breadcrumb .breadcrumb-item.active {
+            color: #ffffff;
+        }
+
+        .product-reviews-header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .product-reviews-image {
+            width: 100%;
+            max-width: 200px;
+            height: auto;
+            border-radius: 15px;
+            object-fit: cover;
+        }
+
+        .product-reviews-title {
+            color: #ffffff;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .rating-summary {
+            margin-bottom: 1.5rem;
+        }
+
+        .average-rating {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .rating-number {
+            color: var(--accent-gold);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .stars {
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+        }
+
+        .total-reviews {
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--accent-gold), #ffd700);
+            border: none;
+            color: #000;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom:hover {
+            background: linear-gradient(135deg, #ffd700, var(--accent-gold));
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .reviews-list-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            color: #ffffff;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+        }
+
+        .reviews-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .review-item {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .review-header {
+            margin-bottom: 1rem;
+        }
+
+        .reviewer-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .reviewer-avatar {
+            font-size: 2rem;
+            color: var(--accent-gold);
+        }
+
+        .reviewer-name {
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .review-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .review-rating {
+            color: var(--accent-gold);
+        }
+
+        .review-date {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .verified-purchase {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+            padding: 0.25rem 0.5rem;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+
+        .review-content {
+            margin-bottom: 1rem;
+        }
+
+        .review-title {
+            color: #ffffff;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .review-text {
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .review-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 1rem;
+        }
+
+        .btn-helpful {
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-helpful:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        .btn-helpful.helpful-active {
+            background: var(--accent-gold);
+            border-color: var(--accent-gold);
+            color: #000;
+        }
+
+        .no-reviews {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .no-reviews-content i {
+            font-size: 4rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .no-reviews-content h4 {
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+
+        .no-reviews-content p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        @@media (max-width: 768px) {
+            .product-reviews-header {
+                padding: 1.5rem;
+            }
+
+            .product-reviews-title {
+                font-size: 1.5rem;
+            }
+
+            .review-item {
+                padding: 1rem;
+            }
+
+            .review-meta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+}

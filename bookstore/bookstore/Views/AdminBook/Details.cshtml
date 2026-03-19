@@ -1,0 +1,208 @@
+@model bookstore.Models.Product
+
+@{
+    ViewBag.Title = "Chi tiết sách";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .detail-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+    
+    .book-image-large {
+        width: 100%;
+        max-width: 300px;
+        height: 400px;
+        object-fit: cover;
+        border-radius: 10px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .book-image-placeholder {
+        width: 100%;
+        max-width: 300px;
+        height: 400px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .info-value {
+        color: #6c757d;
+        margin-bottom: 15px;
+        font-size: 1rem;
+    }
+    
+    .price-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #28a745;
+    }
+    
+    .stock-value {
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+    
+    .stock-in {
+        color: #28a745;
+    }
+    
+    .stock-out {
+        color: #dc3545;
+    }
+    
+    .btn-action {
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: transform 0.3s ease;
+    }
+    
+    .btn-action:hover {
+        transform: translateY(-2px);
+    }
+    
+    .description-box {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        border-left: 4px solid #007bff;
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-0">
+                <i class="bi bi-book me-2"></i>Chi tiết sách
+            </h2>
+            <p class="text-muted">Thông tin chi tiết về sách: <strong>@Model.ProductName</strong></p>
+        </div>
+    </div>
+
+    <!-- Detail Card -->
+    <div class="detail-card">
+        <div class="row g-4">
+            <!-- Book Image -->
+            <div class="col-md-4">
+                @if (!string.IsNullOrEmpty(Model.Images))
+                {
+                    <img src="@Model.Images" alt="@Model.ProductName" class="book-image-large">
+                }
+                else
+                {
+                    <div class="book-image-placeholder">
+                        <i class="bi bi-book display-1"></i>
+                    </div>
+                }
+            </div>
+            
+            <!-- Book Information -->
+            <div class="col-md-8">
+                <div class="row g-4">
+                    <!-- Basic Info -->
+                    <div class="col-12">
+                        <h3 class="mb-3">@Model.ProductName</h3>
+                        <p class="text-muted mb-4">@Model.ProductCode</p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="info-label">Mã sản phẩm</div>
+                        <div class="info-value">@Model.ProductCode</div>
+                        
+                        <div class="info-label">ISBN</div>
+                        <div class="info-value">@Model.ISBN</div>
+                        
+                        <div class="info-label">Thể loại</div>
+                        <div class="info-value">@(Model.Category?.CategoryName ?? "Chưa phân loại")</div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="info-label">Ngôn ngữ</div>
+                        <div class="info-value">@(Model.Language ?? "Chưa cập nhật")</div>
+                        
+                        <div class="info-label">Ngày tạo</div>
+                        <div class="info-value">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                        
+                        <div class="info-label">Cập nhật lần cuối</div>
+                        <div class="info-value">@Model.UpdatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                    
+                    <!-- Price & Status -->
+                    <div class="col-12">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="info-label">Giá bán</div>
+                                <div class="price-value">@Model.ProductPrice.ToString("N0")₫</div>
+                                @if (Model.SalePrice.HasValue && Model.SalePrice > 0)
+                                {
+                                    <div class="info-label">Giá khuyến mãi</div>
+                                    <div class="price-value text-danger">@Model.SalePrice.Value.ToString("N0")₫</div>
+                                }
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="info-label">Trạng thái</div>
+                                <div class="stock-value @(Model.IsActive ? "stock-in" : "stock-out")">
+                                    @(Model.IsActive ? "Đang bán" : "Ngừng bán")
+                                    @if (Model.IsActive)
+                                    {
+                                        <i class="bi bi-check-circle ms-2"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-x-circle ms-2"></i>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <div class="col-12">
+                            <div class="info-label">Mô tả</div>
+                            <div class="description-box">
+                                @Model.Description
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex gap-3 justify-content-center">
+                <a href="@Url.Action("Index")" class="btn btn-secondary btn-action">
+                    <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
+                </a>
+                <a href="@Url.Action("Edit", new { id = Model.ProductId })" class="btn btn-warning btn-action">
+                    <i class="bi bi-pencil me-2"></i>Sửa thông tin
+                </a>
+                <a href="@Url.Action("Delete", new { id = Model.ProductId })" class="btn btn-danger btn-action">
+                    <i class="bi bi-trash me-2"></i>Xóa sách
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

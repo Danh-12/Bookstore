@@ -1,0 +1,481 @@
+@model bookstore.Models.Order
+@{
+    ViewBag.Title = "Thanh toán";
+}
+
+<div class="checkout-page">
+    <div class="container py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="checkout-header">
+                    <h2 class="checkout-title">
+                        <i class="bi bi-credit-card me-2"></i>Thanh toán đơn hàng
+                    </h2>
+                    <p class="checkout-subtitle">Hoàn tất thông tin để đặt hàng</p>
+                </div>
+            </div>
+        </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            @using (Html.BeginForm("Checkout", "Order", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                <!-- Thông tin giao hàng -->
+                <div class="checkout-section">
+                    <div class="section-header">
+                        <h5 class="section-title">
+                            <i class="bi bi-truck me-2"></i>Thông tin giao hàng
+                        </h5>
+                    </div>
+                    <div class="section-content">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(m => m.ShippingName, new { @class = "form-label-modern" })
+                                @Html.TextBoxFor(m => m.ShippingName, new { @class = "form-control-modern", required = "required", placeholder = "Họ và tên" })
+                                @Html.ValidationMessageFor(m => m.ShippingName, "", new { @class = "validation-error" })
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(m => m.ShippingPhone, new { @class = "form-label-modern" })
+                                @Html.TextBoxFor(m => m.ShippingPhone, new { @class = "form-control-modern", required = "required", placeholder = "Số điện thoại" })
+                                @Html.ValidationMessageFor(m => m.ShippingPhone, "", new { @class = "validation-error" })
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.ShippingEmail, new { @class = "form-label-modern" })
+                            @Html.TextBoxFor(m => m.ShippingEmail, new { @class = "form-control-modern", type = "email", required = "required", placeholder = "Email" })
+                            @Html.ValidationMessageFor(m => m.ShippingEmail, "", new { @class = "validation-error" })
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(m => m.ShippingCity, "Tỉnh/Thành Phố", new { @class = "form-label-modern" })
+                                @Html.TextBoxFor(m => m.ShippingCity, new { @class = "form-control-modern", required = "required", value = "Hồ Chí Minh" })
+                                @Html.ValidationMessageFor(m => m.ShippingCity, "", new { @class = "validation-error" })
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(m => m.ShippingDistrict, "Phường/Xã", new { @class = "form-label-modern" })
+                                @Html.TextBoxFor(m => m.ShippingDistrict, new { @class = "form-control-modern", required = "required", placeholder = "Quận/Huyện" })
+                                @Html.ValidationMessageFor(m => m.ShippingDistrict, "", new { @class = "validation-error" })
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.ShippingAddress, new { @class = "form-label-modern" })
+                            @Html.TextAreaFor(m => m.ShippingAddress, new { @class = "form-control-modern shipping-address", rows = 6, required = "required", placeholder = "Địa chỉ chi tiết" })
+                            @Html.ValidationMessageFor(m => m.ShippingAddress, "", new { @class = "validation-error" })
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phương thức thanh toán -->
+                <div class="checkout-section">
+                    <div class="section-header">
+                        <h5 class="section-title">
+                            <i class="bi bi-credit-card me-2"></i>Phương thức thanh toán
+                        </h5>
+                    </div>
+                    <div class="section-content">
+                        <div class="payment-options">
+                            <div class="payment-option">
+                                <input class="payment-radio" type="radio" name="PaymentMethod" id="cod" value="COD" checked>
+                                <label class="payment-label" for="cod">
+                                    <div class="payment-icon">
+                                        <i class="bi bi-cash"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <div class="payment-name">Thanh toán khi nhận hàng</div>
+                                        <div class="payment-desc">COD - Cash on Delivery</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="payment-option">
+                                <input class="payment-radio" type="radio" name="PaymentMethod" id="bank" value="BankTransfer">
+                                <label class="payment-label" for="bank">
+                                    <div class="payment-icon">
+                                        <i class="bi bi-bank"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <div class="payment-name">Chuyển khoản ngân hàng</div>
+                                        <div class="payment-desc">Bank Transfer</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="payment-option">
+                                <input class="payment-radio" type="radio" name="PaymentMethod" id="momo" value="MoMo">
+                                <label class="payment-label" for="momo">
+                                    <div class="payment-icon">
+                                        <i class="bi bi-phone"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <div class="payment-name">Ví MoMo</div>
+                                        <div class="payment-desc">Mobile Wallet</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mã giảm giá -->
+                <div class="checkout-section">
+                    <div class="section-header">
+                        <h5 class="section-title">
+                            <i class="bi bi-ticket-perforated me-2"></i>Mã giảm giá
+                        </h5>
+                    </div>
+                    <div class="section-content">
+                        <div class="coupon-section">
+                            <div class="coupon-input-group">
+                                <input type="text" id="couponCode" class="form-control-modern" placeholder="Nhập mã giảm giá">
+                                <button type="button" id="applyCouponBtn" class="btn btn-coupon">
+                                    <i class="bi bi-check-lg me-1"></i>Áp dụng
+                                </button>
+                            </div>
+                            <div id="couponMessage" class="coupon-message" style="display: none;"></div>
+                            <div id="couponInfo" class="coupon-info" style="display: none;">
+                                <div class="coupon-details">
+                                    <div class="coupon-name"></div>
+                                    <div class="coupon-discount"></div>
+                                    <button type="button" id="removeCouponBtn" class="btn btn-remove-coupon">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ghi chú -->
+                <div class="checkout-section">
+                    <div class="section-header">
+                        <h5 class="section-title">
+                            <i class="bi bi-chat-text me-2"></i>Ghi chú đơn hàng
+                        </h5>
+                    </div>
+                    <div class="section-content">
+                        @Html.TextAreaFor(m => m.CustomerNotes, new { @class = "form-control-modern", rows = 3, placeholder = "Ghi chú thêm cho đơn hàng (không bắt buộc)" })
+                    </div>
+                </div>
+
+                <div class="checkout-actions">
+                    <a href="@Url.Action("Index", "Cart")" class="btn btn-back">
+                        <i class="bi bi-arrow-left me-2"></i>Quay lại giỏ hàng
+                    </a>
+                    <button type="submit" class="btn btn-checkout" id="submitOrderBtn">
+                        <i class="bi bi-check-circle me-2"></i>Đặt hàng
+                    </button>
+                </div>
+                
+                <!-- Hidden field for coupon ID -->
+                <input type="hidden" id="couponId" name="couponId" value="" />
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Tóm tắt đơn hàng -->
+            <div class="order-summary-card">
+                <div class="summary-header">
+                    <h5 class="summary-title">
+                        <i class="bi bi-receipt me-2"></i>Tóm tắt đơn hàng
+                    </h5>
+                </div>
+                <div class="summary-content">
+                    @if (ViewBag.CartItems != null)
+                    {
+                        var cartItems = (List<bookstore.Models.ShoppingCart>)ViewBag.CartItems;
+                        foreach (var item in cartItems)
+                        {
+                            <div class="summary-item">
+                                <div class="item-info">
+                                    <h6 class="item-name">@item.Product.ProductName</h6>
+                                    <small class="item-quantity">Số lượng: @item.Quantity</small>
+                                </div>
+                                <div class="item-price">
+                                    <span class="price-amount">@((item.UnitPrice * item.Quantity).ToString("N0"))₫</span>
+                                </div>
+                            </div>
+                        }
+                    }
+
+                    <div class="summary-divider"></div>
+                    
+                    <div class="summary-row">
+                        <span class="summary-label">Tạm tính:</span>
+                        <span class="summary-value" id="subtotal">@(Model.Subtotal.ToString("N0"))₫</span>
+                    </div>
+                    <div class="summary-row" id="discountRow" style="display: none;">
+                        <span class="summary-label">Giảm giá:</span>
+                        <span class="summary-value discount-amount" id="discountAmount">0₫</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Phí vận chuyển:</span>
+                        <span class="summary-value free-shipping">Miễn phí</span>
+                    </div>
+                    
+                    <div class="summary-divider"></div>
+                    
+                    <div class="summary-row total-row">
+                        <span class="summary-label">Tổng cộng:</span>
+                        <span class="summary-value total-amount" id="total">@(Model.TotalAmount.ToString("N0"))₫</span>
+                    </div>
+
+                    <div class="summary-note">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Lưu ý:</strong> Đơn hàng sẽ được xử lý trong vòng 24 giờ. Bạn sẽ nhận được email xác nhận.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<style>
+/* Inline CSS for coupon section to ensure it displays */
+.coupon-section {
+    margin-bottom: 1rem;
+}
+
+.coupon-input-group {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.coupon-input-group input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    background: white;
+    color: #333;
+}
+
+.btn-coupon {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.btn-coupon:hover {
+    background: linear-gradient(135deg, #20c997, #17a2b8);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    color: white;
+}
+
+.coupon-message {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-weight: 500;
+    display: none;
+}
+
+.coupon-message.success {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.coupon-message.error {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+.coupon-info {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: none;
+}
+
+.coupon-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.coupon-name {
+    font-weight: 600;
+    color: #007bff;
+    font-size: 1.1rem;
+}
+
+.coupon-discount {
+    color: #28a745;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.btn-remove-coupon {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 0.5rem;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.btn-remove-coupon:hover {
+    background: #c82333;
+    transform: scale(1.1);
+    color: white;
+}
+
+.discount-amount {
+    color: #28a745 !important;
+    font-weight: 600;
+}
+</style>
+
+@section Scripts {
+    <script>
+        // Form validation
+        (function() {
+            'use strict';
+            window.addEventListener('load', function() {
+                var forms = document.getElementsByClassName('needs-validation');
+                var validation = Array.prototype.filter.call(forms, function(form) {
+                    form.addEventListener('submit', function(event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+
+        // Coupon functionality
+        let appliedCoupon = null;
+        let originalTotal = parseFloat('@Model.TotalAmount');
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const couponCodeInput = document.getElementById('couponCode');
+            const applyCouponBtn = document.getElementById('applyCouponBtn');
+            const removeCouponBtn = document.getElementById('removeCouponBtn');
+            const couponMessage = document.getElementById('couponMessage');
+            const couponInfo = document.getElementById('couponInfo');
+            const discountRow = document.getElementById('discountRow');
+            const discountAmount = document.getElementById('discountAmount');
+            const totalElement = document.getElementById('total');
+
+            // Apply coupon
+            applyCouponBtn.addEventListener('click', function() {
+                const code = couponCodeInput.value.trim();
+                if (!code) {
+                    showCouponMessage('Vui lòng nhập mã giảm giá!', 'error');
+                    return;
+                }
+
+                applyCouponBtn.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i>Đang kiểm tra...';
+                applyCouponBtn.disabled = true;
+
+                // Call API to validate coupon
+                fetch('/Order/ValidateCoupon', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: 'couponCode=' + encodeURIComponent(code)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        appliedCoupon = data.coupon;
+                        showCouponInfo(data.coupon);
+                        updateTotal(data.discountAmount);
+                        showCouponMessage('Áp dụng mã giảm giá thành công!', 'success');
+                        couponCodeInput.value = '';
+                    } else {
+                        showCouponMessage(data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showCouponMessage('Có lỗi xảy ra, vui lòng thử lại!', 'error');
+                })
+                .finally(() => {
+                    applyCouponBtn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Áp dụng';
+                    applyCouponBtn.disabled = false;
+                });
+            });
+
+            // Remove coupon
+            removeCouponBtn.addEventListener('click', function() {
+                appliedCoupon = null;
+                hideCouponInfo();
+                updateTotal(0);
+                showCouponMessage('Đã xóa mã giảm giá!', 'info');
+            });
+
+            // Enter key to apply coupon
+            couponCodeInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyCouponBtn.click();
+                }
+            });
+
+            function showCouponMessage(message, type) {
+                couponMessage.textContent = message;
+                couponMessage.className = 'coupon-message ' + type;
+                couponMessage.style.display = 'block';
+                
+                setTimeout(() => {
+                    couponMessage.style.display = 'none';
+                }, 5000);
+            }
+
+            function showCouponInfo(coupon) {
+                document.querySelector('.coupon-name').textContent = coupon.couponName;
+                document.querySelector('.coupon-discount').textContent = 
+                    coupon.discountType === 'Percentage' 
+                        ? `Giảm ${coupon.discountValue}%` 
+                        : `Giảm ${coupon.discountValue.toLocaleString()}₫`;
+                couponInfo.style.display = 'block';
+                
+                // Store coupon ID for form submission
+                document.getElementById('couponId').value = coupon.couponId;
+            }
+
+            function hideCouponInfo() {
+                couponInfo.style.display = 'none';
+                // Clear coupon ID
+                document.getElementById('couponId').value = '';
+            }
+
+            function updateTotal(discountValue) {
+                const subtotal = parseFloat('@Model.Subtotal');
+                const newTotal = subtotal - discountValue;
+                
+                if (discountValue > 0) {
+                    discountRow.style.display = 'flex';
+                    discountAmount.textContent = '-' + discountValue.toLocaleString() + '₫';
+                } else {
+                    discountRow.style.display = 'none';
+                }
+                
+                totalElement.textContent = newTotal.toLocaleString() + '₫';
+            }
+        });
+    </script>
+}

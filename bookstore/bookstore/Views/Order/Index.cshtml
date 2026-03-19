@@ -1,0 +1,359 @@
+@model IEnumerable<bookstore.Models.Order>
+@{
+    ViewBag.Title = "Đơn hàng của tôi";
+}
+
+<!-- Orders List Page -->
+<div class="orders-list-page">
+    <!-- Hero Section -->
+    <div class="orders-hero-section">
+        <div class="container">
+            <div class="orders-hero-content">
+                <div class="orders-header-main">
+                    <h1 class="orders-hero-title">
+                        <i class="bi bi-bag-check orders-hero-icon"></i>
+                        Đơn hàng của tôi
+                    </h1>
+                    <p class="orders-hero-subtitle">Theo dõi và quản lý tất cả đơn hàng của bạn</p>
+                </div>
+                <div class="orders-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">@(Model?.Count() ?? 0)</div>
+                        <div class="stat-label">Tổng đơn hàng</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">@(Model?.Where(o => o.Status == "Completed").Count() ?? 0)</div>
+                        <div class="stat-label">Hoàn thành</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Filter Tabs -->
+    <div class="container">
+        <div class="order-filter-tabs">
+            <div class="filter-tabs-container">
+                <button class="filter-tab active" data-status="all">
+                    <span>Tất cả</span>
+                </button>
+                <button class="filter-tab" data-status="pending">
+                    <span>Chờ xác nhận</span>
+                </button>
+                <button class="filter-tab" data-status="processing">
+                    <span>Vận chuyển</span>
+                </button>
+                <button class="filter-tab" data-status="shipping">
+                    <span>Chờ giao hàng</span>
+                </button>
+                <button class="filter-tab" data-status="completed">
+                    <span>Hoàn thành</span>
+                </button>
+                <button class="filter-tab" data-status="cancelled">
+                    <span>Đã hủy</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container orders-content-container">
+        @if (Model != null && Model.Any())
+        {
+            <div class="orders-grid">
+                @foreach (var order in Model)
+                {
+                    <div class="order-card-modern">
+                        <!-- Order Header -->
+                        <div class="order-header-section">
+                            <div class="order-main-info">
+                                <h3 class="order-code">
+                                    <i class="bi bi-receipt-cutoff order-code-icon"></i>
+                                    @order.OrderCode
+                                </h3>
+                                <p class="order-date">
+                                    <i class="bi bi-calendar3 me-1"></i>
+                                    @order.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                                </p>
+                            </div>
+                            <div class="order-status-section">
+                                <div class="status-badge-modern status-@(order.Status.ToLower())">
+                                    <i class="bi bi-@(order.Status == "Completed" ? "check-circle" : order.Status == "Pending" ? "clock" : order.Status == "Processing" ? "gear" : order.Status == "Shipping" ? "truck" : "x-circle") me-1"></i>
+                                    @(order.Status == "Pending" ? "Chờ xử lý" : order.Status == "Completed" ? "Hoàn thành" : order.Status == "Processing" ? "Đang xử lý" : order.Status == "Shipping" ? "Đang giao hàng" : order.Status == "Cancelled" ? "Đã hủy" : order.Status)
+                                </div>
+                                <div class="order-total-price">@order.TotalAmount.ToString("N0")₫</div>
+                            </div>
+                        </div>
+
+                        <!-- Order Content -->
+                        <div class="order-content-section">
+                            <div class="order-products">
+                                <h4 class="products-title">
+                                    <i class="bi bi-box2 me-2"></i>Sản phẩm đã đặt
+                                </h4>
+                                @if (order.OrderDetails != null && order.OrderDetails.Any())
+                                {
+                                    <div class="products-preview">
+                                        @foreach (var item in order.OrderDetails.Take(3))
+                                        {
+                                            <div class="product-preview-item">
+                                                <div class="product-preview-image">
+                                                    @if (!string.IsNullOrEmpty(item.Product?.Images))
+                                                    {
+                                                        <img src="@item.Product.Images" alt="@item.ProductName" onerror="this.src='/Content/assets/img/placeholder.png'">
+                                                    }
+                                                    else
+                                                    {
+                                                        <img src="/Content/assets/img/placeholder.png" alt="@item.ProductName">
+                                                    }
+                                                </div>
+                                                <div class="product-preview-info">
+                                                    <div class="product-preview-name">@item.ProductName</div>
+                                                    <div class="product-preview-quantity">SL: @item.Quantity</div>
+                                                </div>
+                                            </div>
+                                        }
+                                        @if (order.OrderDetails.Count > 3)
+                                        {
+                                            <div class="more-products">
+                                                <i class="bi bi-three-dots"></i>
+                                                <span>+@(order.OrderDetails.Count - 3) sản phẩm khác</span>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="order-shipping">
+                                <h4 class="shipping-title">
+                                    <i class="bi bi-truck me-2"></i>Thông tin giao hàng
+                                </h4>
+                                <div class="shipping-info">
+                                    <div class="shipping-detail">
+                                        <span class="shipping-label">Người nhận:</span>
+                                        <span class="shipping-value">@order.ShippingName</span>
+                                    </div>
+                                    <div class="shipping-detail">
+                                        <span class="shipping-label">SĐT:</span>
+                                        <span class="shipping-value">@order.ShippingPhone</span>
+                                    </div>
+                                    <div class="shipping-detail full-width">
+                                        <span class="shipping-label">Địa chỉ:</span>
+                                        <span class="shipping-value">@order.ShippingAddress</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Order Actions -->
+                        <div class="order-actions-section">
+                            <a href="@Url.Action("Details", "Order", new { id = order.OrderId })" class="btn-view-details">
+                                <i class="bi bi-eye me-2"></i>
+                                <span>Xem chi tiết</span>
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <!-- Empty State -->
+            <div class="empty-orders-section">
+                <div class="empty-orders-content">
+                    <div class="empty-icon-container">
+                        <i class="bi bi-bag-x empty-orders-icon"></i>
+                        <div class="empty-icon-glow"></div>
+                    </div>
+                    <h3 class="empty-orders-title">Chưa có đơn hàng nào</h3>
+                    <p class="empty-orders-subtitle">Bạn chưa đặt đơn hàng nào. Hãy khám phá các sản phẩm tuyệt vời của chúng tôi!</p>
+                    <div class="empty-orders-actions">
+                        <a href="@Url.Action("Index", "Home")" class="btn-shop-now">
+                            <i class="bi bi-shop me-2"></i>
+                            <span>Mua sắm ngay</span>
+                        </a>
+                        <a href="@Url.Action("Index", "Product")" class="btn-browse-products">
+                            <i class="bi bi-grid-3x3-gap me-2"></i>
+                            <span>Xem sản phẩm</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Order Filter Tabs Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📋 Order page loaded, initializing filter tabs...');
+            
+            const filterTabs = document.querySelectorAll('.filter-tab');
+            const orderCards = document.querySelectorAll('.order-card-modern');
+            
+            console.log('📋 Found filter tabs:', filterTabs.length);
+            console.log('📋 Found order cards:', orderCards.length);
+            
+            if (filterTabs.length === 0) {
+                console.log('📋 No filter tabs found');
+                return;
+            }
+            
+            // Add click event listeners to filter tabs
+            filterTabs.forEach(tab => {
+                tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const status = this.getAttribute('data-status');
+                    console.log('📋 Filter tab clicked:', status);
+                    
+                    // Update active tab
+                    filterTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Filter order cards
+                    filterOrderCards(status);
+                    
+                    // Update statistics
+                    updateOrderStatistics(status);
+                });
+            });
+            
+            console.log('📋 Order filter tabs initialized successfully');
+        });
+        
+        function filterOrderCards(status) {
+            console.log('📋 Filtering order cards by status:', status);
+            
+            const orderCards = document.querySelectorAll('.order-card-modern');
+            let visibleCount = 0;
+            
+            orderCards.forEach(card => {
+                const statusBadge = card.querySelector('.status-badge-modern');
+                if (!statusBadge) {
+                    console.warn('📋 No status badge found in order card');
+                    return;
+                }
+                
+                // Debug: Log all classes on the status badge
+                console.log('📋 Status badge classes:', statusBadge.className);
+                
+                // Get the actual status from the CSS classes
+                let cardStatus = 'unknown';
+                if (statusBadge.classList.contains('status-pending')) {
+                    cardStatus = 'pending';
+                } else if (statusBadge.classList.contains('status-processing')) {
+                    cardStatus = 'processing';
+                } else if (statusBadge.classList.contains('status-shipping')) {
+                    cardStatus = 'shipping';
+                } else if (statusBadge.classList.contains('status-completed')) {
+                    cardStatus = 'completed';
+                } else if (statusBadge.classList.contains('status-cancelled')) {
+                    cardStatus = 'cancelled';
+                } else if (statusBadge.classList.contains('status-delivered')) {
+                    cardStatus = 'completed'; // Map delivered to completed for filtering
+                }
+                
+                console.log('📋 Card status detected:', cardStatus);
+                console.log('📋 Filter status:', status);
+                
+                if (status === 'all' || cardStatus === status) {
+                    card.style.display = 'block';
+                    card.style.opacity = '1';
+                    visibleCount++;
+                    console.log('📋 Card shown');
+                } else {
+                    card.style.display = 'none';
+                    card.style.opacity = '0';
+                    console.log('📋 Card hidden');
+                }
+            });
+            
+            console.log('📋 Visible order cards:', visibleCount);
+            
+            // Show empty state if no cards are visible
+            const emptyState = document.querySelector('.empty-orders-section');
+            if (emptyState) {
+                if (visibleCount === 0 && status !== 'all') {
+                    emptyState.style.display = 'flex';
+                    emptyState.innerHTML = `
+                        <div class="empty-orders-content">
+                            <div class="empty-icon-container">
+                                <i class="bi bi-search empty-orders-icon"></i>
+                                <div class="empty-icon-glow"></div>
+                            </div>
+                            <h3 class="empty-orders-title">Không có đơn hàng ${getStatusText(status)}</h3>
+                            <p class="empty-orders-subtitle">Bạn chưa có đơn hàng nào với trạng thái này.</p>
+                            <div class="empty-orders-actions">
+                                <button class="btn-shop-now" onclick="document.querySelector('.filter-tab[data-status=\\'all\\']').click()">
+                                    <i class="bi bi-arrow-left me-2"></i>
+                                    <span>Xem tất cả đơn hàng</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    emptyState.style.display = 'none';
+                }
+            }
+        }
+        
+        function updateOrderStatistics(status) {
+            console.log('📋 Updating order statistics for status:', status);
+            
+            const orderCards = document.querySelectorAll('.order-card-modern');
+            let totalCount = 0;
+            let completedCount = 0;
+            
+            orderCards.forEach(card => {
+                const statusBadge = card.querySelector('.status-badge-modern');
+                if (!statusBadge) return;
+                
+                // Get the actual status from the CSS classes
+                let cardStatus = 'unknown';
+                if (statusBadge.classList.contains('status-pending')) {
+                    cardStatus = 'pending';
+                } else if (statusBadge.classList.contains('status-processing')) {
+                    cardStatus = 'processing';
+                } else if (statusBadge.classList.contains('status-shipping')) {
+                    cardStatus = 'shipping';
+                } else if (statusBadge.classList.contains('status-completed')) {
+                    cardStatus = 'completed';
+                } else if (statusBadge.classList.contains('status-cancelled')) {
+                    cardStatus = 'cancelled';
+                } else if (statusBadge.classList.contains('status-delivered')) {
+                    cardStatus = 'completed'; // Map delivered to completed for filtering
+                }
+                
+                if (status === 'all' || cardStatus === status) {
+                    totalCount++;
+                    if (cardStatus === 'completed') {
+                        completedCount++;
+                    }
+                }
+            });
+            
+            // Update statistics display
+            const statNumbers = document.querySelectorAll('.stat-number');
+            if (statNumbers.length >= 2) {
+                statNumbers[0].textContent = totalCount;
+                statNumbers[1].textContent = completedCount;
+            }
+            
+            console.log('📋 Updated statistics - Total:', totalCount, 'Completed:', completedCount);
+        }
+        
+        function getStatusText(status) {
+            const statusMap = {
+                'all': 'tất cả',
+                'pending': 'chờ xác nhận',
+                'processing': 'đang vận chuyển',
+                'shipping': 'chờ giao hàng',
+                'completed': 'hoàn thành',
+                'cancelled': 'đã hủy'
+            };
+            return statusMap[status] || status;
+        }
+    </script>
+}
+

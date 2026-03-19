@@ -1,0 +1,257 @@
+@model bookstore.Models.Coupon
+
+@{
+    ViewBag.Title = "Chi tiết Coupon";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .admin-coupon-details-page {
+        background: var(--admin-bg);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .admin-coupon-details-header {
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .admin-coupon-details-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        overflow: hidden;
+        border: 1px solid #e9ecef;
+    }
+    
+    .admin-coupon-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        padding: 2rem;
+    }
+    
+    .admin-coupon-info-item {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        border-left: 4px solid var(--admin-primary);
+    }
+    
+    .admin-coupon-info-label {
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .admin-coupon-info-value {
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+    
+    .admin-coupon-actions {
+        padding: 2rem;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+    }
+    
+    .admin-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+    
+    .admin-btn-primary {
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+    }
+    
+    .admin-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .admin-btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .admin-btn-secondary:hover {
+        background: #5a6268;
+        color: white;
+        text-decoration: none;
+    }
+    
+    .admin-btn-danger {
+        background: #dc3545;
+        color: white;
+    }
+    
+    .admin-btn-danger:hover {
+        background: #c82333;
+        color: white;
+        text-decoration: none;
+    }
+</style>
+
+<div class="admin-coupon-details-page">
+    <div class="container">
+        <!-- Header -->
+        <div class="admin-coupon-details-header">
+            <h1 class="admin-title">@Html.Raw("Chi tiết Coupon")</h1>
+            <p class="admin-subtitle">@Html.Raw("Thông tin chi tiết về coupon")</p>
+        </div>
+
+        <!-- Coupon Details Card -->
+        <div class="admin-coupon-details-card">
+            <div class="admin-coupon-info-grid">
+                <div class="admin-coupon-info-item">
+                    <div class="admin-coupon-info-label">
+                        <i class="bi bi-ticket-perforated"></i>
+                        @Html.Raw("Mã Coupon")
+                    </div>
+                    <div class="admin-coupon-info-value">@Model.CouponCode</div>
+                </div>
+                
+                <div class="admin-coupon-info-item">
+                    <div class="admin-coupon-info-label">
+                        <i class="bi bi-tag"></i>
+                        @Html.Raw("Tên Coupon")
+                    </div>
+                    <div class="admin-coupon-info-value">@Model.CouponName</div>
+                </div>
+                
+                <div class="admin-coupon-info-item">
+                    <div class="admin-coupon-info-label">
+                        <i class="bi bi-percent"></i>
+                        @Html.Raw("Loại giảm giá")
+                    </div>
+                    <div class="admin-coupon-info-value">
+                        @(Model.DiscountType == "Percentage" ? "Phần trăm (%)" : "Số tiền cố định (₫)")
+                    </div>
+                </div>
+                
+                <div class="admin-coupon-info-item">
+                    <div class="admin-coupon-info-label">
+                        <i class="bi bi-currency-dollar"></i>
+                        @Html.Raw("Giá trị giảm")
+                    </div>
+                    <div class="admin-coupon-info-value">
+                        @Model.DiscountValue.ToString("N0")@(Model.DiscountType == "Percentage" ? "%" : "₫")
+                    </div>
+                </div>
+                
+                <div class="admin-coupon-info-item">
+                    <div class="admin-coupon-info-label">
+                        <i class="bi bi-shield-check"></i>
+                        @Html.Raw("Giảm tối đa")
+                    </div>
+                    <div class="admin-coupon-info-value">
+                        @(Model.MaximumDiscountAmount.HasValue ? Model.MaximumDiscountAmount.Value.ToString("N0") + "₫" : "Không giới hạn")
+                    </div>
+                </div>
+                
+                <div class="admin-coupon-info-item">
+                    <div class="admin-coupon-info-label">
+                        <i class="bi bi-cart-check"></i>
+                        @Html.Raw("Đơn hàng tối thiểu")
+                    </div>
+                    <div class="admin-coupon-info-value">
+                        @(Model.MinimumOrderAmount > 0 ? Model.MinimumOrderAmount.ToString("N0") + "₫" : "Không yêu cầu")
+                    </div>
+                </div>
+                
+                <div class="admin-coupon-info-item">
+                    <div class="admin-coupon-info-label">
+                        <i class="bi bi-people"></i>
+                        @Html.Raw("Số lần sử dụng")
+                    </div>
+                    <div class="admin-coupon-info-value">
+                        @Model.UsedCount/@(Model.UsageLimit == 0 ? "∞" : Model.UsageLimit.ToString())
+                    </div>
+                </div>
+                
+                <div class="admin-coupon-info-item">
+                    <div class="admin-coupon-info-label">
+                        <i class="bi bi-calendar-event"></i>
+                        @Html.Raw("Ngày bắt đầu")
+                    </div>
+                    <div class="admin-coupon-info-value">@Model.StartDate.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+                
+                <div class="admin-coupon-info-item">
+                    <div class="admin-coupon-info-label">
+                        <i class="bi bi-calendar-x"></i>
+                        @Html.Raw("Ngày kết thúc")
+                    </div>
+                    <div class="admin-coupon-info-value">@Model.EndDate.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+                
+                <div class="admin-coupon-info-item">
+                    <div class="admin-coupon-info-label">
+                        <i class="bi bi-toggle-on"></i>
+                        @Html.Raw("Trạng thái")
+                    </div>
+                    <div class="admin-coupon-info-value">
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">@Html.Raw("Hoạt động")</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">@Html.Raw("Không hoạt động")</span>
+                        }
+                    </div>
+                </div>
+                
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <div class="admin-coupon-info-item" style="grid-column: 1 / -1;">
+                        <div class="admin-coupon-info-label">
+                            <i class="bi bi-chat-text"></i>
+                            @Html.Raw("Mô tả")
+                        </div>
+                        <div class="admin-coupon-info-value">@Model.Description</div>
+                    </div>
+                }
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="admin-coupon-actions">
+                <a href="@Url.Action("Index")" class="admin-btn admin-btn-secondary">
+                    <i class="bi bi-arrow-left"></i>
+                    @Html.Raw("Quay lại")
+                </a>
+                <a href="@Url.Action("Edit", new { id = Model.CouponId })" class="admin-btn admin-btn-primary">
+                    <i class="bi bi-pencil"></i>
+                    @Html.Raw("Chỉnh sửa")
+                </a>
+                <a href="@Url.Action("Delete", new { id = Model.CouponId })" class="admin-btn admin-btn-danger">
+                    <i class="bi bi-trash"></i>
+                    @Html.Raw("Xóa")
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

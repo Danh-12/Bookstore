@@ -1,0 +1,526 @@
+@model bookstore.Models.Product
+
+@{
+    ViewBag.Title = "Thêm sách mới";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .admin-create-book-page {
+        background: var(--admin-bg);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .admin-create-book-header {
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .admin-create-book-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--admin-accent);
+    }
+    
+    .admin-create-book-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .admin-back-btn {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        margin-bottom: 2rem;
+    }
+    
+    .admin-back-btn:hover {
+        background: linear-gradient(135deg, #f4d03f, var(--admin-accent));
+        color: var(--admin-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .admin-form-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: none;
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+    
+    .admin-form-header {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+        padding: 1.5rem 2rem;
+        border-bottom: none;
+    }
+    
+    .admin-form-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .admin-form-body {
+        padding: 2rem;
+    }
+    
+    .admin-form-section {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 4px solid var(--admin-accent);
+    }
+    
+    .admin-section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .admin-form-label {
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .admin-form-control {
+        background: white;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .admin-form-control:focus {
+        border-color: var(--admin-accent);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+        outline: none;
+    }
+    
+    .admin-form-control::placeholder {
+        color: #6c757d;
+    }
+    
+    .admin-form-text {
+        color: var(--admin-text-muted);
+        font-size: 0.8rem;
+        margin-top: 0.5rem;
+    }
+    
+    .admin-form-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .admin-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .admin-btn-primary {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+    }
+    
+    .admin-btn-primary:hover {
+        background: linear-gradient(135deg, #f4d03f, var(--admin-accent));
+        color: var(--admin-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .admin-btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .admin-btn-secondary:hover {
+        background: #5a6268;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+    }
+    
+    .admin-validation-error {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+    
+    .admin-required {
+        color: #dc3545;
+        font-weight: bold;
+    }
+    
+    .admin-form-control.is-invalid {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+    
+    .admin-form-control.is-invalid:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+    
+    /* Additional validation styles */
+    .form-control.is-invalid {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+    
+    .form-control.is-invalid:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+    
+    .form-select.is-invalid {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+    
+    .form-select.is-invalid:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+</style>
+
+<div class="admin-create-book-page">
+    <div class="container">
+        <!-- Back Button -->
+        <a href="@Url.Action("Index")" class="admin-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            @Html.Raw("Quay lại danh sách")
+        </a>
+
+        <!-- Header -->
+        <div class="admin-create-book-header">
+            <h1 class="admin-create-book-title">
+                <i class="bi bi-plus-circle"></i>
+                @Html.Raw("Thêm sách mới")
+            </h1>
+            <p class="admin-create-book-subtitle">
+                @Html.Raw("Nhập thông tin sách để thêm vào hệ thống")
+            </p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="admin-form-card">
+            <div class="admin-form-header">
+                <h3 class="admin-form-title">
+                    <i class="bi bi-book"></i>
+                    @Html.Raw("Thông tin sách")
+                </h3>
+            </div>
+            
+            <div class="admin-form-body">
+                @using (Html.BeginForm("Create", "AdminBook", FormMethod.Post, new { @class = "needs-validation admin-book-form", novalidate = "novalidate", enctype = "multipart/form-data", data_admin_form = "true" }))
+                {
+                    @Html.AntiForgeryToken()
+                    
+                    <!-- Basic Information Section -->
+                    <div class="admin-form-section">
+                        <h4 class="admin-section-title">
+                            <i class="bi bi-info-circle"></i>
+                            @Html.Raw("Thông tin cơ bản")
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-8">
+                                <label class="admin-form-label">
+                                    @Html.Raw("Tên sách") <span class="admin-required">*</span>
+                                </label>
+                                @Html.TextBoxFor(m => m.ProductName, new { @class = "admin-form-control", placeholder = "Nhập tên sách", required = "required" })
+                                @Html.ValidationMessageFor(m => m.ProductName, "", new { @class = "admin-validation-error" })
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="admin-form-label">
+                                    @Html.Raw("Mã sản phẩm") <span class="admin-required">*</span>
+                                </label>
+                                @Html.TextBoxFor(m => m.ProductCode, new { @class = "admin-form-control", placeholder = "BOOK001", required = "required" })
+                                @Html.ValidationMessageFor(m => m.ProductCode, "", new { @class = "admin-validation-error" })
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="admin-form-label">@Html.Raw("ISBN")</label>
+                                @Html.TextBoxFor(m => m.ISBN, new { @class = "admin-form-control", placeholder = "978-xxx-xxx-xxx" })
+                                @Html.ValidationMessageFor(m => m.ISBN, "", new { @class = "admin-validation-error" })
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="admin-form-label">
+                                    @Html.Raw("Thể loại") <span class="admin-required">*</span>
+                                </label>
+                                @Html.DropDownListFor(m => m.CategoryId, new SelectList(ViewBag.Categories, "CategoryId", "CategoryName"), "Chọn thể loại", new { @class = "admin-form-control", required = "required" })
+                                @Html.ValidationMessageFor(m => m.CategoryId, "", new { @class = "admin-validation-error" })
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="admin-form-label">
+                                    @Html.Raw("Nhà cung cấp") <span class="admin-required">*</span>
+                                </label>
+                                @Html.DropDownListFor(m => m.SupplierId, new SelectList(ViewBag.Suppliers, "SupplierId", "SupplierName"), "Chọn nhà cung cấp", new { @class = "admin-form-control", required = "required" })
+                                @Html.ValidationMessageFor(m => m.SupplierId, "", new { @class = "admin-validation-error" })
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="admin-form-label">
+                                    @Html.Raw("Nhà xuất bản") <span class="admin-required">*</span>
+                                </label>
+                                @Html.DropDownListFor(m => m.PublisherId, new SelectList(ViewBag.Publishers, "PublisherId", "PublisherName"), "Chọn nhà xuất bản", new { @class = "admin-form-control", required = "required" })
+                                @Html.ValidationMessageFor(m => m.PublisherId, "", new { @class = "admin-validation-error" })
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pricing & Stock Section -->
+                    <div class="admin-form-section">
+                        <h4 class="admin-section-title">
+                            <i class="bi bi-currency-dollar"></i>
+                            @Html.Raw("Giá cả & Kho")
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="admin-form-label">
+                                    @Html.Raw("Giá bán (VNĐ)") <span class="admin-required">*</span>
+                                </label>
+                                @Html.TextBoxFor(m => m.ProductPrice, new { @class = "admin-form-control", type = "number", min = "0", step = "1000", placeholder = "100000", required = "required" })
+                                @Html.ValidationMessageFor(m => m.ProductPrice, "", new { @class = "admin-validation-error" })
+                                <div class="admin-form-text">@Html.Raw("Nhập giá bằng số (VD: 100000)")</div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="admin-form-label">@Html.Raw("Giá khuyến mãi (VNĐ)")</label>
+                                @Html.TextBoxFor(m => m.SalePrice, new { @class = "admin-form-control", type = "number", min = "0", step = "1000", placeholder = "80000" })
+                                @Html.ValidationMessageFor(m => m.SalePrice, "", new { @class = "admin-validation-error" })
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="admin-form-label">@Html.Raw("Năm xuất bản")</label>
+                                @Html.TextBoxFor(m => m.PublicationDate, new { @class = "admin-form-control", type = "date" })
+                                @Html.ValidationMessageFor(m => m.PublicationDate, "", new { @class = "admin-validation-error" })
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Additional Information Section -->
+                    <div class="admin-form-section">
+                        <h4 class="admin-section-title">
+                            <i class="bi bi-image"></i>
+                            @Html.Raw("Thông tin bổ sung")
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="admin-form-label">@Html.Raw("Hình ảnh sách")</label>
+                                <input type="file" name="ImageFile" id="ImageFile" class="admin-form-control" accept="image/*" />
+                                @Html.HiddenFor(m => m.Images)
+                                @Html.ValidationMessageFor(m => m.Images, "", new { @class = "admin-validation-error" })
+                                <div class="admin-form-text">@Html.Raw("Chọn file ảnh từ máy tính (JPG, PNG, GIF)")</div>
+                                <div id="imagePreview" style="margin-top: 10px; display: none;">
+                                    <img id="previewImg" style="max-width: 200px; max-height: 200px; border-radius: 8px; border: 2px solid #e9ecef;" />
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="admin-form-label">@Html.Raw("Ngôn ngữ")</label>
+                                @Html.TextBoxFor(m => m.Language, new { @class = "admin-form-control", placeholder = "Tiếng Việt" })
+                                @Html.ValidationMessageFor(m => m.Language, "", new { @class = "admin-validation-error" })
+                            </div>
+                            
+                            <div class="col-12">
+                                <label class="admin-form-label">@Html.Raw("Mô tả")</label>
+                                @Html.TextAreaFor(m => m.Description, new { @class = "admin-form-control", rows = "4", placeholder = "Mô tả chi tiết về sách..." })
+                                @Html.ValidationMessageFor(m => m.Description, "", new { @class = "admin-validation-error" })
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="admin-form-actions">
+                        <a href="@Url.Action("Index")" class="admin-btn admin-btn-secondary">
+                            <i class="bi bi-arrow-left"></i>
+                            @Html.Raw("Quay lại")
+                        </a>
+                        <button type="submit" class="admin-btn admin-btn-primary">
+                            <i class="bi bi-check-lg"></i>
+                            @Html.Raw("Thêm sách")
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Form validation with better error handling
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            // Only target admin forms
+            var forms = document.querySelectorAll('.needs-validation[data-admin-form="true"]');
+            var validation = Array.prototype.filter.call(forms, function(form) {
+                form.addEventListener('submit', function(event) {
+                    // Reset button state first
+                    var submitBtn = form.querySelector('button[type="submit"]');
+                    var originalText = submitBtn.innerHTML;
+                    
+                    // Check form validity BEFORE doing anything else
+                    if (form.checkValidity() === false) {
+                        // PREVENT form submission
+                        event.preventDefault();
+                        event.stopPropagation();
+                        
+                        // Reset button to original state
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                        
+                        // Show validation errors
+                        var invalidFields = form.querySelectorAll(':invalid');
+                        invalidFields.forEach(function(field) {
+                            field.classList.add('is-invalid');
+                        });
+                        
+                        // Scroll to first invalid field
+                        if (invalidFields.length > 0) {
+                            invalidFields[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                        
+                        // Show error message
+                        showToast('Vui lòng điền đầy đủ thông tin bắt buộc!', 'error');
+                        
+                        // Mark form as validated to show errors
+                        form.classList.add('was-validated');
+                        return false; // Stop execution
+                    }
+                    
+                    // Only show loading state if form is valid
+                    submitBtn.innerHTML = '<i class="bi bi-arrow-clockwise me-2"></i>Đang xử lý...';
+                    submitBtn.disabled = true;
+                    
+                    // Re-enable button after 5 seconds if form doesn't submit
+                    setTimeout(function() {
+                        if (submitBtn.disabled) {
+                            submitBtn.innerHTML = originalText;
+                            submitBtn.disabled = false;
+                            showToast('Có lỗi xảy ra, vui lòng thử lại!', 'error');
+                        }
+                    }, 5000);
+                    
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+
+    // Image preview functionality
+    document.getElementById('ImageFile').addEventListener('change', function(e) {
+        var file = e.target.files[0];
+        var preview = document.getElementById('imagePreview');
+        var previewImg = document.getElementById('previewImg');
+        
+        if (file) {
+            // Validate file type
+            var allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            if (!allowedTypes.includes(file.type.toLowerCase())) {
+                showToast('Chỉ chấp nhận file ảnh (JPG, PNG, GIF)!', 'error');
+                e.target.value = '';
+                return;
+            }
+            
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('File ảnh quá lớn! Vui lòng chọn file nhỏ hơn 5MB.', 'error');
+                e.target.value = '';
+                return;
+            }
+            
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.style.display = 'none';
+        }
+    });
+
+    // Toast notification function
+    function showToast(message, type) {
+        // Remove existing toasts
+        var existingToasts = document.querySelectorAll('.toast-notification');
+        existingToasts.forEach(function(toast) {
+            toast.remove();
+        });
+        
+        var toast = document.createElement('div');
+        toast.className = 'toast-notification toast-' + type;
+        toast.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999; padding: 15px 20px; border-radius: 8px; color: white; font-weight: 500; max-width: 400px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);';
+        
+        if (type === 'error') {
+            toast.style.background = 'linear-gradient(135deg, #dc3545, #c82333)';
+        } else if (type === 'success') {
+            toast.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+        } else {
+            toast.style.background = 'linear-gradient(135deg, #17a2b8, #007bff)';
+        }
+        
+        toast.innerHTML = '<i class="bi bi-' + (type === 'error' ? 'exclamation-triangle' : 'check-circle') + ' me-2"></i>' + message;
+        
+        document.body.appendChild(toast);
+        
+        // Auto remove after 5 seconds
+        setTimeout(function() {
+            if (toast.parentNode) {
+                toast.remove();
+            }
+        }, 5000);
+    }
+</script>

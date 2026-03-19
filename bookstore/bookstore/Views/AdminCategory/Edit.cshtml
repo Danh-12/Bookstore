@@ -1,0 +1,338 @@
+@model bookstore.Models.Category
+
+@{
+    ViewBag.Title = "Chỉnh sửa danh mục";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .admin-edit-category-page {
+        background: var(--admin-bg);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .admin-edit-header {
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .admin-edit-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .admin-edit-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin: 0.5rem 0 0 0;
+    }
+    
+    .admin-form-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        overflow: hidden;
+        border: 1px solid #e9ecef;
+    }
+    
+    .admin-form-header {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .admin-form-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin: 0;
+    }
+    
+    .admin-form-body {
+        padding: 2rem;
+    }
+    
+    .admin-form-section {
+        margin-bottom: 2rem;
+    }
+    
+    .admin-form-section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--admin-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .admin-form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .admin-form-label {
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .admin-form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+    
+    .admin-form-control:focus {
+        outline: none;
+        border-color: var(--admin-primary);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+    }
+    
+    .admin-form-control.is-invalid {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+    
+    .admin-form-control.is-invalid:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+    
+    .admin-form-text {
+        font-size: 0.875rem;
+        color: #6c757d;
+        margin-top: 0.25rem;
+    }
+    
+    .admin-validation-error {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+    
+    .admin-form-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        padding: 1.5rem 2rem;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    .admin-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+    
+    .admin-btn-primary {
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+    }
+    
+    .admin-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .admin-btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .admin-btn-secondary:hover {
+        background: #5a6268;
+        color: white;
+        text-decoration: none;
+    }
+</style>
+
+<div class="admin-edit-category-page">
+    <div class="container">
+        <!-- Header -->
+        <div class="admin-edit-header">
+            <h1 class="admin-edit-title">@Html.Raw("Chỉnh sửa danh mục")</h1>
+            <p class="admin-edit-subtitle">@Html.Raw("Cập nhật thông tin danh mục")</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="admin-form-card">
+            <div class="admin-form-header">
+                <h3 class="admin-form-title">
+                    <i class="bi bi-tags me-2"></i>
+                    @Html.Raw("Thông tin danh mục")
+                </h3>
+            </div>
+            
+            <div class="admin-form-body">
+                @using (Html.BeginForm("Edit", "AdminCategory", FormMethod.Post, new { @class = "needs-validation", @novalidate = "novalidate", @data_admin_form = "true" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.CategoryId)
+                    
+                    <!-- Basic Information Section -->
+                    <div class="admin-form-section">
+                        <h4 class="admin-form-section-title">
+                            <i class="bi bi-info-circle"></i>
+                            @Html.Raw("Thông tin cơ bản")
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="admin-form-group">
+                                    <label class="admin-form-label">@Html.Raw("Tên danh mục") *</label>
+                                    @Html.TextBoxFor(m => m.CategoryName, new { @class = "admin-form-control", @placeholder = "Nhập tên danh mục", @required = "required" })
+                                    @Html.ValidationMessageFor(m => m.CategoryName, "", new { @class = "admin-validation-error" })
+                                    <div class="admin-form-text">@Html.Raw("Tên danh mục sẽ hiển thị trên website")</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="admin-form-group">
+                                    <label class="admin-form-label">@Html.Raw("Mô tả")</label>
+                                    @Html.TextAreaFor(m => m.Description, new { @class = "admin-form-control", @rows = "4", @placeholder = "Mô tả chi tiết về danh mục..." })
+                                    @Html.ValidationMessageFor(m => m.Description, "", new { @class = "admin-validation-error" })
+                                    <div class="admin-form-text">@Html.Raw("Mô tả chi tiết về danh mục (tùy chọn)")</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="admin-form-actions">
+                        <a href="@Url.Action("Index")" class="admin-btn admin-btn-secondary">
+                            <i class="bi bi-arrow-left"></i>
+                            @Html.Raw("Quay lại")
+                        </a>
+                        <button type="submit" class="admin-btn admin-btn-primary">
+                            <i class="bi bi-check-lg"></i>
+                            @Html.Raw("Cập nhật")
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Form validation with better error handling
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            // Only target admin forms
+            var forms = document.querySelectorAll('.needs-validation[data-admin-form="true"]');
+            var validation = Array.prototype.filter.call(forms, function(form) {
+                form.addEventListener('submit', function(event) {
+                    // Reset button state first
+                    var submitBtn = form.querySelector('button[type="submit"]');
+                    var originalText = submitBtn.innerHTML;
+                    
+                    // Check form validity BEFORE doing anything else
+                    if (form.checkValidity() === false) {
+                        // PREVENT form submission
+                        event.preventDefault();
+                        event.stopPropagation();
+                        
+                        // Reset button to original state
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                        
+                        // Show validation errors
+                        var invalidFields = form.querySelectorAll(':invalid');
+                        invalidFields.forEach(function(field) {
+                            field.classList.add('is-invalid');
+                        });
+                        
+                        // Scroll to first invalid field
+                        if (invalidFields.length > 0) {
+                            invalidFields[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                        
+                        // Show error message
+                        showToast('Vui lòng điền đầy đủ thông tin bắt buộc!', 'error');
+                        
+                        // Mark form as validated to show errors
+                        form.classList.add('was-validated');
+                        return false; // Stop execution
+                    }
+                    
+                    // Only show loading state if form is valid
+                    submitBtn.innerHTML = '<i class="bi bi-arrow-clockwise me-2"></i>Đang xử lý...';
+                    submitBtn.disabled = true;
+                    
+                    // Re-enable button after 5 seconds if form doesn't submit
+                    setTimeout(function() {
+                        if (submitBtn.disabled) {
+                            submitBtn.innerHTML = originalText;
+                            submitBtn.disabled = false;
+                            showToast('Có lỗi xảy ra, vui lòng thử lại!', 'error');
+                        }
+                    }, 5000);
+                    
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+
+    // Toast notification function
+    function showToast(message, type) {
+        // Remove existing toasts
+        var existingToasts = document.querySelectorAll('.toast-notification');
+        existingToasts.forEach(function(toast) {
+            toast.remove();
+        });
+        
+        var toast = document.createElement('div');
+        toast.className = 'toast-notification toast-' + type;
+        toast.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999; padding: 15px 20px; border-radius: 8px; color: white; font-weight: 500; max-width: 400px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);';
+        
+        if (type === 'error') {
+            toast.style.background = 'linear-gradient(135deg, #dc3545, #c82333)';
+        } else if (type === 'success') {
+            toast.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+        } else {
+            toast.style.background = 'linear-gradient(135deg, #17a2b8, #007bff)';
+        }
+        
+        toast.innerHTML = '<i class="bi bi-' + (type === 'error' ? 'exclamation-triangle' : 'check-circle') + ' me-2"></i>' + message;
+        
+        document.body.appendChild(toast);
+        
+        // Auto remove after 5 seconds
+        setTimeout(function() {
+            if (toast.parentNode) {
+                toast.remove();
+            }
+        }, 5000);
+    }
+</script>
+

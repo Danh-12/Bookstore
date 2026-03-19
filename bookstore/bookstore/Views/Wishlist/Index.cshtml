@@ -1,0 +1,393 @@
+@model IEnumerable<bookstore.Models.Wishlist>
+@{
+    ViewBag.Title = "Danh sách yêu thích";
+}
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">
+                    <i class="bi bi-heart-fill text-danger me-2"></i>Danh sách yêu thích
+                </h2>
+                <span class="badge bg-primary fs-6">@Model.Count() sản phẩm</span>
+            </div>
+
+            @if (Model.Any())
+            {
+                <div class="row g-4">
+                    @foreach (var item in Model)
+                    {
+                        <div class="col-lg-3 col-md-4 col-sm-6 col-12">
+                            <div class="card h-100 wishlist-card">
+                                <div class="position-relative">
+                                    <img src="@(string.IsNullOrEmpty(item.Product.Images) ? "/Content/assets/img/placeholder.png" : item.Product.Images)" 
+                                         class="card-img-top product-image" 
+                                         alt="@item.Product.ProductName"
+                                         onerror="this.src='/Content/assets/img/placeholder.png'">
+                                    
+                                    <!-- Remove from wishlist button -->
+                                    <button class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2 remove-wishlist-btn" 
+                                            data-product-id="@item.ProductId"
+                                            title="Xóa khỏi danh sách yêu thích">
+                                        <i class="bi bi-heart-fill"></i>
+                                    </button>
+                                    
+                                    <!-- Sale badge -->
+                                    @if (item.Product.SalePrice.HasValue && item.Product.SalePrice < item.Product.ProductPrice)
+                                    {
+                                        <div class="position-absolute top-0 start-0 m-2">
+                                            <span class="badge bg-danger">
+                                                -@Math.Round((1 - (double)item.Product.SalePrice.Value / (double)item.Product.ProductPrice) * 100)%
+                                            </span>
+                                        </div>
+                                    }
+                                </div>
+                                
+                                <div class="card-body d-flex flex-column">
+                                    <h6 class="card-title">@item.Product.ProductName</h6>
+                                    <p class="card-text text-muted small">
+                                        <i class="bi bi-tag me-1"></i>@item.Product.Category.CategoryName
+                                    </p>
+                                    
+                                    <div class="mt-auto">
+                                        <!-- Price -->
+                                        <div class="mb-2">
+                                            @if (item.Product.SalePrice.HasValue && item.Product.SalePrice < item.Product.ProductPrice)
+                                            {
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="h6 text-danger mb-0">@item.Product.SalePrice.Value.ToString("N0")₫</span>
+                                                    <span class="text-muted text-decoration-line-through small">@item.Product.ProductPrice.ToString("N0")₫</span>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="h6 text-primary mb-0">@item.Product.ProductPrice.ToString("N0")₫</span>
+                                            }
+                                        </div>
+                                        
+                                        <!-- Action buttons -->
+                                        <div class="d-flex gap-2">
+                                            <a href="@Url.Action("Details", "Product", new { id = item.ProductId })" 
+                                               class="btn btn-outline-primary btn-sm flex-fill">
+                                                <i class="bi bi-eye me-1"></i>Xem chi tiết
+                                            </a>
+                                            <button class="btn btn-success btn-sm add-to-cart-btn" 
+                                                    data-product-id="@item.ProductId"
+                                                    data-product-name="@item.Product.ProductName"
+                                                    data-product-price="@item.Product.ProductPrice"
+                                                    data-product-image="@(string.IsNullOrEmpty(item.Product.Images) ? "/Content/assets/img/placeholder.png" : item.Product.Images)">
+                                                <i class="bi bi-cart-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-heart text-muted" style="font-size: 4rem;"></i>
+                    </div>
+                    <h4 class="text-muted mb-3">Danh sách yêu thích trống</h4>
+                    <p class="text-muted mb-4">Bạn chưa có sản phẩm nào trong danh sách yêu thích.</p>
+                    <a href="@Url.Action("Index", "Product")" class="btn btn-primary">
+                        <i class="bi bi-search me-2"></i>Khám phá sản phẩm
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+.wishlist-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #e9ecef;
+}
+
+.wishlist-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.product-image {
+    height: 200px;
+    object-fit: contain;
+    background-color: #f8f9fa;
+    padding: 10px;
+}
+
+.remove-wishlist-btn {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+
+.remove-wishlist-btn:hover {
+    opacity: 1;
+}
+
+.add-to-cart-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+</style>
+
+@section Scripts {
+    <style>
+        /* Toast animations for Wishlist page */
+        @@keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @@keyframes slideOutRight {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+        
+        /* Wishlist badge styling */
+        .wishlist-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ffc107;
+            color: #000;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+        }
+    </style>
+    <script>
+        // Remove from wishlist
+        $(document).on('click', '.remove-wishlist-btn', function() {
+            const productId = $(this).data('product-id');
+            const button = $(this);
+            
+            // Show loading state
+            button.html('<i class="bi bi-hourglass-split"></i>');
+            button.prop('disabled', true);
+            
+            $.ajax({
+                url: '@Url.Action("Remove", "Wishlist")',
+                type: 'POST',
+                data: { productId: productId },
+                dataType: 'json',
+                success: function(response) {
+                    console.log('Wishlist Remove response:', response);
+                    console.log('Response type:', typeof response);
+                    console.log('Response success:', response.success);
+                    if (response.success) {
+                        // Remove the card with animation
+                        button.closest('.col-lg-3, .col-md-4, .col-sm-6, .col-12').fadeOut(300, function() {
+                            $(this).remove();
+                            
+                            // Update count
+                            const count = $('.wishlist-card').length;
+                            $('.badge.bg-primary').text(count + ' sản phẩm');
+                            
+                            // Show empty state if no items
+                            if (count === 0) {
+                                location.reload();
+                            }
+                        });
+                        
+                        // Show success message
+                        console.log('Calling showWishlistToast with success');
+                        showWishlistToast('Đã xóa khỏi danh sách yêu thích!', 'success');
+                        
+                        // Update wishlist count in header
+                        updateWishlistCount();
+                    } else {
+                        console.log('Remove failed - calling showWishlistToast with error');
+                        showWishlistToast('Có lỗi xảy ra!', 'error');
+                    }
+                },
+                error: function() {
+                    console.log('AJAX error - calling showWishlistToast with error');
+                    showWishlistToast('Có lỗi xảy ra!', 'error');
+                },
+                complete: function() {
+                    button.prop('disabled', false);
+                }
+            });
+        });
+        
+        // Add to cart
+        $(document).on('click', '.add-to-cart-btn', function() {
+            const productId = $(this).data('product-id');
+            const productName = $(this).data('product-name');
+            const productPrice = $(this).data('product-price');
+            const productImage = $(this).data('product-image');
+            const button = $(this);
+            
+            // Show loading state
+            const originalHtml = button.html();
+            button.html('<i class="bi bi-hourglass-split"></i>');
+            button.prop('disabled', true);
+            
+            // Simulate add to cart (replace with actual cart API)
+            setTimeout(() => {
+                button.html('<i class="bi bi-check"></i>');
+                button.removeClass('btn-success').addClass('btn-outline-success');
+                
+                showWishlistToast('Đã thêm vào giỏ hàng!', 'success');
+                
+                // Reset button after 2 seconds
+                setTimeout(() => {
+                    button.html(originalHtml);
+                    button.removeClass('btn-outline-success').addClass('btn-success');
+                    button.prop('disabled', false);
+                }, 2000);
+            }, 1000);
+        });
+        
+        // Update wishlist count on page load
+        console.log('💖 Wishlist page: Calling updateWishlistCount...');
+        updateWishlistCount();
+        
+        // Toast notification function for Wishlist page
+        window.showWishlistToast = function(message, type = 'info') {
+            console.log('showWishlistToast called with:', message, type);
+            console.log('showWishlistToast function exists:', typeof window.showWishlistToast);
+            console.log('showToast function exists:', typeof window.showToast);
+            try {
+                // Remove existing toasts
+                $('.toast-notification').remove();
+                
+                const toast = $('<div class="toast-notification"></div>');
+                toast.html(`
+                    <div class="toast-content">
+                        <i class="bi bi-${type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>
+                        ${message}
+                    </div>
+                `);
+                
+                // Add styles
+                let bgColor = '#17a2b8'; // default info
+                if (type === 'success') bgColor = '#28a745';
+                else if (type === 'error') bgColor = '#dc3545';
+                else if (type === 'info') bgColor = '#17a2b8';
+                
+                toast.css({
+                    'position': 'fixed',
+                    'top': '20px',
+                    'right': '20px',
+                    'background': bgColor,
+                    'color': 'white',
+                    'padding': '12px 20px',
+                    'border-radius': '8px',
+                    'box-shadow': '0 4px 12px rgba(0,0,0,0.15)',
+                    'z-index': '9999',
+                    'animation': 'slideInRight 0.3s ease'
+                });
+                
+                $('body').append(toast);
+                
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    toast.css('animation', 'slideOutRight 0.3s ease');
+                    setTimeout(() => {
+                        toast.remove();
+                    }, 300);
+                }, 3000);
+                
+                console.log('Wishlist Toast shown:', message, type);
+            } catch (error) {
+                console.error('Error showing wishlist toast:', error);
+                alert(message);
+            }
+        }
+        
+        // Function to update wishlist count in header
+        function updateWishlistCount() {
+            console.log('Updating wishlist count...');
+            console.log('Looking for .wishlist-badge element...');
+            
+            $.ajax({
+                url: '@Url.Action("GetCount", "Wishlist")',
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    console.log('Wishlist count response:', response);
+                    const count = response.count || 0;
+                    const badge = $('.wishlist-badge');
+                    
+                    console.log('Badge found:', badge.length > 0);
+                    console.log('Badge element:', badge);
+                    
+                    if (badge.length > 0) {
+                        badge.text(count);
+                        console.log('Wishlist count updated to:', count);
+                        
+                        // Show/hide badge based on count
+                        if (count > 0) {
+                            badge.show();
+                            console.log('Badge shown');
+                        } else {
+                            badge.hide();
+                            console.log('Badge hidden');
+                        }
+                    } else {
+                        console.log('Wishlist badge not found - trying alternative selectors');
+                        // Try alternative selectors
+                        const altBadge = $('span[class*="wishlist"], span[class*="badge"]');
+                        console.log('Alternative badge found:', altBadge.length > 0);
+                        console.log('Alternative badge element:', altBadge);
+                        
+                        // Try to find any badge elements
+                        const allBadges = $('.badge, [class*="badge"]');
+                        console.log('All badge elements found:', allBadges.length);
+                        allBadges.each(function(index, element) {
+                            console.log(`Badge ${index}:`, element.className, element.textContent);
+                        });
+                        
+                        // Try to find wishlist elements
+                        const wishlistElements = $('[class*="wishlist"]');
+                        console.log('All wishlist elements found:', wishlistElements.length);
+                        wishlistElements.each(function(index, element) {
+                            console.log(`Wishlist element ${index}:`, element.className, element.textContent);
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('Error updating wishlist count:', xhr.responseText);
+                    console.log('Status:', status);
+                    console.log('Error:', error);
+                }
+            });
+        }
+    </script>
+}

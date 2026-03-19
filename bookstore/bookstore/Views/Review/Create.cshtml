@@ -1,0 +1,389 @@
+@model bookstore.Models.ProductReview
+
+@{
+    ViewBag.Title = "Đánh giá sản phẩm";
+    var product = ViewBag.Product as bookstore.Models.Product;
+}
+
+<div class="review-create-page">
+    <div class="container py-4">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="review-breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Product")">Sản phẩm</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Details", "Product", new { id = product.ProductId })">@product.ProductName</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Đánh giá</li>
+            </ol>
+        </nav>
+
+        <!-- Product Info -->
+        <div class="product-review-header">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    @if (!string.IsNullOrEmpty(product.Images))
+                    {
+                        <img src="@product.Images" class="product-review-image" alt="@product.ProductName">
+                    }
+                    else
+                    {
+                        <img src="/Content/assets/img/placeholder.png" class="product-review-image" alt="@product.ProductName">
+                    }
+                </div>
+                <div class="col-md-9">
+                    <h2 class="product-review-title">@product.ProductName</h2>
+                    <p class="product-review-subtitle">Viết đánh giá của bạn về sản phẩm này</p>
+                    @if (Model.IsVerifiedPurchase)
+                    {
+                        <span class="verified-badge">
+                            <i class="bi bi-check-circle-fill me-1"></i>Xác nhận mua hàng
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Review Form -->
+        <div class="review-form-section">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="review-form-card">
+                        <h3 class="form-title">Đánh giá sản phẩm</h3>
+                        
+                        @if (TempData["Error"] != null)
+                        {
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle me-2"></i>@TempData["Error"]
+                            </div>
+                        }
+                        
+                        @using (Html.BeginForm("Create", "Review", FormMethod.Post, new { @class = "review-form needs-validation", @novalidate = "novalidate" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            @Html.HiddenFor(m => m.ProductId)
+                            @Html.HiddenFor(m => m.IsVerifiedPurchase)
+
+                            <div class="form-group mb-4">
+                                <label class="form-label">Đánh giá của bạn *</label>
+                                <div class="rating-input">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <input type="radio" name="Rating" value="@i" id="rating_@i" @(Model.Rating == i ? "checked" : "")>
+                                        <label for="rating_@i" class="star-label">
+                                            <i class="bi bi-star"></i>
+                                        </label>
+                                    }
+                                </div>
+                                @Html.ValidationMessageFor(m => m.Rating, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label class="form-label">Tiêu đề đánh giá *</label>
+                                @Html.TextBoxFor(m => m.Title, new { @class = "form-control", placeholder = "Ví dụ: Sản phẩm rất tốt!" })
+                                @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label class="form-label">Nội dung đánh giá *</label>
+                                @Html.TextAreaFor(m => m.ReviewText, new { @class = "form-control", rows = 6, placeholder = "Chia sẻ trải nghiệm của bạn về sản phẩm này..." })
+                                @Html.ValidationMessageFor(m => m.ReviewText, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary-custom btn-lg">
+                                    <i class="bi bi-send me-2"></i>Gửi đánh giá
+                                </button>
+                                <a href="@Url.Action("Details", "Product", new { id = product.ProductId })" class="btn btn-secondary btn-lg ms-3">
+                                    <i class="bi bi-arrow-left me-2"></i>Quay lại
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Star rating interaction
+            $('.star-label').click(function() {
+                var rating = $(this).attr('for').split('_')[1];
+                console.log('Star clicked, rating:', rating);
+                
+                // Uncheck all radio buttons
+                $('input[name="Rating"]').prop('checked', false);
+                // Check the selected one
+                $('#rating_' + rating).prop('checked', true);
+                
+                $('.star-label i').removeClass('bi-star-fill').addClass('bi-star');
+                
+                for (var i = 1; i <= rating; i++) {
+                    $('#rating_' + i).next('.star-label').find('i').removeClass('bi-star').addClass('bi-star-fill');
+                }
+            });
+
+            // Hover effect for stars
+            $('.star-label').hover(
+                function() {
+                    var rating = $(this).attr('for').split('_')[1];
+                    $('.star-label i').removeClass('bi-star-fill').addClass('bi-star');
+                    
+                    for (var i = 1; i <= rating; i++) {
+                        $('#rating_' + i).next('.star-label').find('i').removeClass('bi-star').addClass('bi-star-fill');
+                    }
+                },
+                function() {
+                    // Reset to current selection
+                    var checkedRating = $('input[name="Rating"]:checked').val();
+                    if (checkedRating) {
+                        $('.star-label i').removeClass('bi-star-fill').addClass('bi-star');
+                        for (var i = 1; i <= checkedRating; i++) {
+                            $('#rating_' + i).next('.star-label').find('i').removeClass('bi-star').addClass('bi-star-fill');
+                        }
+                    }
+                }
+            );
+            
+            // Form validation
+            $('.review-form').on('submit', function(e) {
+                console.log('Form submit triggered');
+                
+                var rating = $('input[name="Rating"]:checked').val();
+                var title = $('input[name="Title"]').val().trim();
+                var reviewText = $('textarea[name="ReviewText"]').val().trim();
+                
+                console.log('Rating:', rating);
+                console.log('Title:', title);
+                console.log('ReviewText:', reviewText);
+                
+                if (!rating) {
+                    e.preventDefault();
+                    alert('Vui lòng chọn đánh giá (sao)');
+                    return false;
+                }
+                
+                if (!title) {
+                    e.preventDefault();
+                    alert('Vui lòng nhập tiêu đề đánh giá');
+                    $('input[name="Title"]').focus();
+                    return false;
+                }
+                
+                if (!reviewText) {
+                    e.preventDefault();
+                    alert('Vui lòng nhập nội dung đánh giá');
+                    $('textarea[name="ReviewText"]').focus();
+                    return false;
+                }
+                
+                console.log('Form validation passed, submitting...');
+            });
+        });
+    </script>
+
+    <style>
+        .review-create-page {
+            background-color: var(--primary-dark);
+            min-height: 100vh;
+        }
+
+        .review-breadcrumb {
+            margin-bottom: 2rem;
+        }
+
+        .review-breadcrumb .breadcrumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .review-breadcrumb .breadcrumb-item a {
+            color: var(--accent-gold);
+            text-decoration: none;
+        }
+
+        .review-breadcrumb .breadcrumb-item.active {
+            color: #ffffff;
+        }
+
+        .product-review-header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .product-review-image {
+            width: 100%;
+            max-width: 200px;
+            height: auto;
+            border-radius: 15px;
+            object-fit: cover;
+        }
+
+        .product-review-title {
+            color: #ffffff;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-review-subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .verified-badge {
+            background: linear-gradient(135deg, var(--accent-gold), #ffd700);
+            color: #000;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .review-form-section {
+            margin-bottom: 2rem;
+        }
+
+        .review-form-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .form-title {
+            color: #ffffff;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .form-label {
+            color: #ffffff;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #ffffff;
+            padding: 0.75rem 1rem;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+            color: #ffffff;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .rating-input {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .rating-input input[type="radio"] {
+            display: none;
+        }
+
+        .star-label {
+            cursor: pointer;
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.3);
+            transition: color 0.2s ease;
+        }
+
+        .star-label:hover,
+        .star-label i.bi-star-fill {
+            color: var(--accent-gold);
+        }
+
+        .form-actions {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--accent-gold), #ffd700);
+            border: none;
+            color: #000;
+            font-weight: 600;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom:hover {
+            background: linear-gradient(135deg, #ffd700, var(--accent-gold));
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-weight: 500;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+        }
+
+        .text-danger {
+            color: #ff6b6b !important;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .alert {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            color: #ff6b6b;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @@media (max-width: 768px) {
+            .product-review-header {
+                padding: 1.5rem;
+            }
+
+            .review-form-card {
+                padding: 1.5rem;
+            }
+
+            .product-review-title {
+                font-size: 1.5rem;
+            }
+
+            .star-label {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+}

@@ -1,0 +1,418 @@
+@model bookstore.Models.ApplicationUser
+
+@{
+    ViewBag.Title = "Xóa tài khoản";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .admin-delete-user-page {
+        background: var(--admin-bg);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .admin-delete-header {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(220, 53, 69, 0.15);
+    }
+    
+    .admin-delete-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: white;
+    }
+    
+    .admin-delete-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .admin-back-btn {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        margin-bottom: 2rem;
+    }
+    
+    .admin-back-btn:hover {
+        background: linear-gradient(135deg, #f4d03f, var(--admin-accent));
+        color: var(--admin-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .admin-delete-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: none;
+        overflow: hidden;
+        margin-bottom: 2rem;
+        border-left: 4px solid #dc3545;
+    }
+    
+    .admin-delete-header-card {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+        padding: 1.5rem 2rem;
+        border-bottom: none;
+    }
+    
+    .admin-delete-title-card {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .admin-delete-body {
+        padding: 2rem;
+    }
+    
+    .admin-user-info {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 4px solid var(--admin-accent);
+    }
+    
+    .admin-user-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--admin-primary);
+        font-size: 1.5rem;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        flex-shrink: 0;
+    }
+    
+    .admin-user-details {
+        flex: 1;
+    }
+    
+    .admin-user-email {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 0.5rem;
+    }
+    
+    .admin-user-username {
+        color: var(--admin-text-muted);
+        margin-bottom: 1rem;
+    }
+    
+    .admin-user-roles {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .admin-user-role {
+        background: var(--admin-accent);
+        color: var(--admin-primary);
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .admin-user-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    .admin-user-status.active {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .admin-user-status.inactive {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .admin-user-status.pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .admin-warning-section {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .admin-warning-title {
+        color: #856404;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .admin-warning-list {
+        color: #856404;
+        margin: 0;
+        padding-left: 1.5rem;
+    }
+    
+    .admin-warning-list li {
+        margin-bottom: 0.5rem;
+    }
+    
+    .admin-delete-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .admin-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .admin-btn-danger {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+    }
+    
+    .admin-btn-danger:hover {
+        background: linear-gradient(135deg, #c82333, #dc3545);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+    
+    .admin-btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .admin-btn-secondary:hover {
+        background: #5a6268;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+    }
+    
+    .admin-btn-info {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+    }
+    
+    .admin-btn-info:hover {
+        background: linear-gradient(135deg, #f4d03f, var(--admin-accent));
+        color: var(--admin-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .admin-btn-warning {
+        background: linear-gradient(135deg, #ffc107, #e0a800);
+        color: #212529;
+    }
+    
+    .admin-btn-warning:hover {
+        background: linear-gradient(135deg, #e0a800, #ffc107);
+        color: #212529;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+    }
+    
+    .admin-alert {
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border: none;
+    }
+    
+    .admin-alert-danger {
+        background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+        color: #721c24;
+        border-left: 4px solid #dc3545;
+    }
+    
+    .admin-delete-form {
+        text-align: center;
+        padding: 2rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border: 2px dashed #dc3545;
+    }
+</style>
+
+<div class="admin-delete-user-page">
+    <div class="container">
+        <!-- Back Button -->
+        <a href="@Url.Action("Index")" class="admin-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            @Html.Raw("Quay lại danh sách")
+        </a>
+
+        <!-- Header -->
+        <div class="admin-delete-header">
+            <h1 class="admin-delete-title">
+                <i class="bi bi-exclamation-triangle"></i>
+                @Html.Raw("Xóa tài khoản")
+            </h1>
+            <p class="admin-delete-subtitle">
+                @Html.Raw("Xác nhận xóa tài khoản khỏi hệ thống")
+            </p>
+        </div>
+
+        <!-- Delete Card -->
+        <div class="admin-delete-card">
+            <div class="admin-delete-header-card">
+                <h3 class="admin-delete-title-card">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    @Html.Raw("Xác nhận xóa tài khoản")
+                </h3>
+            </div>
+            
+            <div class="admin-delete-body">
+                <!-- User Information -->
+                <div class="admin-user-info">
+                    <div class="admin-user-avatar">
+                        @Model.Email.Substring(0, 1).ToUpper()
+                    </div>
+                    <div class="admin-user-details">
+                        <div class="admin-user-email">@Model.Email</div>
+                        <div class="admin-user-username">@Model.UserName</div>
+                        <div class="admin-user-roles">
+                            @if (ViewBag.UserRoles != null && ((List<string>)ViewBag.UserRoles).Any())
+                            {
+                                foreach (var role in (List<string>)ViewBag.UserRoles)
+                                {
+                                    <span class="admin-user-role">@role</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="admin-user-role">@Html.Raw("Chưa phân quyền")</span>
+                            }
+                        </div>
+                        <div class="admin-user-status @(Model.LockoutEnabled && Model.LockoutEndDateUtc.HasValue && Model.LockoutEndDateUtc > DateTime.UtcNow ? "inactive" : Model.EmailConfirmed ? "active" : "pending")">
+                            @if (Model.LockoutEnabled && Model.LockoutEndDateUtc.HasValue && Model.LockoutEndDateUtc > DateTime.UtcNow)
+                            {
+                                <i class="bi bi-lock-fill"></i>@Html.Raw("Bị khóa")
+                            }
+                            else if (Model.EmailConfirmed)
+                            {
+                                <i class="bi bi-check-circle-fill"></i>@Html.Raw("Hoạt động")
+                            }
+                            else
+                            {
+                                <i class="bi bi-clock-fill"></i>@Html.Raw("Chưa xác nhận")
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Warning Section -->
+                <div class="admin-warning-section">
+                    <h4 class="admin-warning-title">
+                        <i class="bi bi-info-circle"></i>
+                        @Html.Raw("Lưu ý quan trọng:")
+                    </h4>
+                    <ul class="admin-warning-list">
+                        <li>@Html.Raw("Tài khoản sẽ bị xóa vĩnh viễn khỏi hệ thống")</li>
+                        <li>@Html.Raw("Tất cả dữ liệu liên quan đến tài khoản này sẽ bị mất")</li>
+                        <li>@Html.Raw("Không thể khôi phục sau khi xóa")</li>
+                        <li>@Html.Raw("Tất cả đơn hàng và lịch sử mua hàng sẽ bị mất")</li>
+                        @if (Model.Email == User.Identity.Name)
+                        {
+                            <li style="color: #dc3545; font-weight: bold;">@Html.Raw("Bạn đang cố gắng xóa chính mình!")</li>
+                        }
+                    </ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="admin-delete-actions">
+                    <a href="@Url.Action("Index")" class="admin-btn admin-btn-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        @Html.Raw("Quay lại")
+                    </a>
+                    <a href="@Url.Action("Details", new { id = Model.Id })" class="admin-btn admin-btn-info">
+                        <i class="bi bi-eye"></i>
+                        @Html.Raw("Xem chi tiết")
+                    </a>
+                    <a href="@Url.Action("Edit", new { id = Model.Id })" class="admin-btn admin-btn-warning">
+                        <i class="bi bi-pencil"></i>
+                        @Html.Raw("Sửa thay vì xóa")
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Delete Form -->
+        <div class="admin-delete-form">
+            @if (Model.Email != User.Identity.Name)
+            {
+                <h4 class="mb-3">@Html.Raw("Xác nhận xóa tài khoản")</h4>
+                <p class="text-muted mb-4">@Html.Raw("Hành động này không thể hoàn tác!")</p>
+                
+                using (Html.BeginForm("Delete", "AdminUser", new { id = Model.Id }, FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="admin-btn admin-btn-danger btn-lg" onclick="return confirm('Bạn có chắc chắn muốn xóa tài khoản này? Hành động này không thể hoàn tác!')">
+                        <i class="bi bi-trash"></i>
+                        @Html.Raw("Xác nhận xóa tài khoản")
+                    </button>
+                }
+            }
+            else
+            {
+                <div class="admin-alert admin-alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>@Html.Raw("Không thể xóa chính mình!")</strong> @Html.Raw("Vui lòng sử dụng tài khoản admin khác để thực hiện thao tác này.")
+                </div>
+            }
+        </div>
+    </div>
+</div>

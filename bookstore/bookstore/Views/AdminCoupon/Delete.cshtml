@@ -1,0 +1,258 @@
+@model bookstore.Models.Coupon
+
+@{
+    ViewBag.Title = "Xóa Coupon";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .admin-delete-coupon-page {
+        background: var(--admin-bg);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .admin-delete-header {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .admin-delete-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .admin-delete-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin: 0.5rem 0 0 0;
+    }
+    
+    .admin-delete-warning-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        overflow: hidden;
+        border: 1px solid #e9ecef;
+    }
+    
+    .admin-delete-warning-header {
+        background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .admin-delete-warning-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #856404;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .admin-delete-warning-body {
+        padding: 2rem;
+    }
+    
+    .admin-delete-warning-text {
+        font-size: 1.1rem;
+        color: #6c757d;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+    
+    .admin-coupon-preview {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+    }
+    
+    .admin-coupon-preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .admin-coupon-preview-code {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--admin-primary);
+        background: rgba(212, 175, 55, 0.1);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+    
+    .admin-coupon-preview-status {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        background: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+        border: 1px solid rgba(220, 53, 69, 0.3);
+    }
+    
+    .admin-coupon-preview-name {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin: 0 0 0.5rem 0;
+    }
+    
+    .admin-coupon-preview-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .admin-coupon-preview-detail {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #6c757d;
+        font-size: 0.875rem;
+    }
+    
+    .admin-coupon-preview-detail i {
+        color: var(--admin-primary);
+        width: 16px;
+    }
+    
+    .admin-delete-actions {
+        padding: 2rem;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+    }
+    
+    .admin-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+    
+    .admin-btn-danger {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+    }
+    
+    .admin-btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .admin-btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .admin-btn-secondary:hover {
+        background: #5a6268;
+        color: white;
+        text-decoration: none;
+    }
+</style>
+
+<div class="admin-delete-coupon-page">
+    <div class="container">
+        <!-- Header -->
+        <div class="admin-delete-header">
+            <h1 class="admin-delete-title">@Html.Raw("Xóa Coupon")</h1>
+            <p class="admin-delete-subtitle">@Html.Raw("Xác nhận xóa coupon khỏi hệ thống")</p>
+        </div>
+
+        <!-- Warning Card -->
+        <div class="admin-delete-warning-card">
+            <div class="admin-delete-warning-header">
+                <h3 class="admin-delete-warning-title">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    @Html.Raw("Cảnh báo quan trọng")
+                </h3>
+            </div>
+            
+            <div class="admin-delete-warning-body">
+                <div class="admin-delete-warning-text">
+                    @Html.Raw("Bạn có chắc chắn muốn xóa coupon này không? Hành động này không thể hoàn tác và sẽ xóa vĩnh viễn coupon khỏi hệ thống.")
+                </div>
+                
+                <!-- Coupon Preview -->
+                <div class="admin-coupon-preview">
+                    <div class="admin-coupon-preview-header">
+                        <div class="admin-coupon-preview-code">@Model.CouponCode</div>
+                        <div class="admin-coupon-preview-status">
+                            <i class="bi bi-x-circle"></i>
+                            @Html.Raw("Sẽ bị xóa")
+                        </div>
+                    </div>
+                    
+                    <h4 class="admin-coupon-preview-name">@Model.CouponName</h4>
+                    
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <p style="color: #6c757d; margin: 0.5rem 0;">@Model.Description</p>
+                    }
+                    
+                    <div class="admin-coupon-preview-details">
+                        <div class="admin-coupon-preview-detail">
+                            <i class="bi bi-percent"></i>
+                            <span>@Model.DiscountValue.ToString("N0")@(Model.DiscountType == "Percentage" ? "%" : "₫")</span>
+                        </div>
+                        <div class="admin-coupon-preview-detail">
+                            <i class="bi bi-calendar"></i>
+                            <span>@Model.StartDate.ToString("dd/MM/yyyy") - @Model.EndDate.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <div class="admin-coupon-preview-detail">
+                            <i class="bi bi-people"></i>
+                            <span>@Model.UsedCount/@(Model.UsageLimit == 0 ? "∞" : Model.UsageLimit.ToString())</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="admin-delete-actions">
+                    <a href="@Url.Action("Index")" class="admin-btn admin-btn-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        @Html.Raw("Hủy bỏ")
+                    </a>
+                    @using (Html.BeginForm("Delete", "AdminCoupon", new { id = Model.CouponId }, FormMethod.Post, new { @class = "d-inline" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="admin-btn admin-btn-danger">
+                            <i class="bi bi-trash"></i>
+                            @Html.Raw("Xóa vĩnh viễn")
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,510 @@
+@model bookstore.Models.EditUserViewModel
+
+@{
+    ViewBag.Title = "Sửa thông tin tài khoản";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .admin-edit-user-page {
+        background: var(--admin-bg);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .admin-edit-header {
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .admin-edit-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--admin-accent);
+    }
+    
+    .admin-edit-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .admin-back-btn {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        margin-bottom: 2rem;
+    }
+    
+    .admin-back-btn:hover {
+        background: linear-gradient(135deg, #f4d03f, var(--admin-accent));
+        color: var(--admin-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .admin-edit-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: none;
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+    
+    .admin-edit-header-card {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+        padding: 1.5rem 2rem;
+        border-bottom: none;
+    }
+    
+    .admin-edit-title-card {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .admin-edit-body {
+        padding: 2rem;
+    }
+    
+    .admin-user-preview {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        border-left: 4px solid var(--admin-accent);
+        margin-bottom: 2rem;
+    }
+    
+    .admin-user-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--admin-primary);
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin: 0 auto 1rem;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .admin-user-preview-email {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 0.5rem;
+    }
+    
+    .admin-user-preview-roles {
+        color: var(--admin-text-muted);
+        font-size: 0.9rem;
+    }
+    
+    .admin-form-section {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 4px solid var(--admin-accent);
+    }
+    
+    .admin-section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .admin-form-label {
+        font-weight: 600;
+        color: var(--admin-text);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .admin-form-control {
+        background: white;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .admin-form-control:focus {
+        border-color: var(--admin-accent);
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+        outline: none;
+    }
+    
+    .admin-form-control:read-only {
+        background: #f8f9fa;
+        color: var(--admin-text-muted);
+    }
+    
+    .admin-form-control::placeholder {
+        color: #6c757d;
+    }
+    
+    .admin-form-text {
+        color: var(--admin-text-muted);
+        font-size: 0.8rem;
+        margin-top: 0.5rem;
+    }
+    
+    .admin-form-check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .admin-form-check-input {
+        width: 1.2rem;
+        height: 1.2rem;
+        border: 2px solid #e9ecef;
+        border-radius: 4px;
+        background: white;
+        cursor: pointer;
+    }
+    
+    .admin-form-check-input:checked {
+        background: var(--admin-accent);
+        border-color: var(--admin-accent);
+    }
+    
+    .admin-form-check-label {
+        font-weight: 500;
+        color: var(--admin-text);
+        cursor: pointer;
+    }
+    
+    .admin-form-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .admin-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .admin-btn-primary {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+    }
+    
+    .admin-btn-primary:hover {
+        background: linear-gradient(135deg, #f4d03f, var(--admin-accent));
+        color: var(--admin-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .admin-btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .admin-btn-secondary:hover {
+        background: #5a6268;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+    }
+    
+    .admin-btn-info {
+        background: linear-gradient(135deg, var(--admin-accent), #f4d03f);
+        color: var(--admin-primary);
+    }
+    
+    .admin-btn-info:hover {
+        background: linear-gradient(135deg, #f4d03f, var(--admin-accent));
+        color: var(--admin-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .admin-validation-error {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+    
+    .admin-required {
+        color: #dc3545;
+        font-weight: bold;
+    }
+</style>
+
+<div class="admin-edit-user-page">
+    <div class="container">
+        <!-- Back Button -->
+        <a href="@Url.Action("Index")" class="admin-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            @Html.Raw("Quay lại danh sách")
+        </a>
+
+        <!-- Header -->
+        <div class="admin-edit-header">
+            <h1 class="admin-edit-title">
+                <i class="bi bi-pencil-square"></i>
+                @Html.Raw("Sửa thông tin tài khoản")
+            </h1>
+            <p class="admin-edit-subtitle">
+                @Html.Raw("Cập nhật thông tin tài khoản:") <strong>@Model.Email</strong>
+            </p>
+        </div>
+
+        <!-- Edit Card -->
+        <div class="admin-edit-card">
+            <div class="admin-edit-header-card">
+                <h3 class="admin-edit-title-card">
+                    <i class="bi bi-pencil-square"></i>
+                    @Html.Raw("Chỉnh sửa tài khoản")
+                </h3>
+            </div>
+            
+            <div class="admin-edit-body">
+                @using (Html.BeginForm("Edit", "AdminUser", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate", data_admin_form = "true" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.Id)
+                    
+                    <!-- User Preview -->
+                    <div class="admin-user-preview">
+                        <div class="admin-user-avatar">
+                            @Model.Email.Substring(0, 1).ToUpper()
+                        </div>
+                        <div class="admin-user-preview-email">@Model.Email</div>
+                        <div class="admin-user-preview-roles">
+                            @if (ViewBag.UserRoles != null && ((List<string>)ViewBag.UserRoles).Any())
+                            {
+                                @Html.Raw(string.Join(", ", (List<string>)ViewBag.UserRoles))
+                            }
+                            else
+                            {
+                                @Html.Raw("Chưa phân quyền")
+                            }
+                        </div>
+                    </div>
+                    
+                    <!-- Basic Information Section -->
+                    <div class="admin-form-section">
+                        <h4 class="admin-section-title">
+                            <i class="bi bi-info-circle"></i>
+                            @Html.Raw("Thông tin cơ bản")
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="admin-form-label">
+                                    @Html.Raw("Email") <span class="admin-required">*</span>
+                                </label>
+                                @Html.TextBoxFor(m => m.Email, new { @class = "admin-form-control", type = "email", placeholder = "user@example.com", required = "required" })
+                                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "admin-validation-error" })
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="admin-form-label">@Html.Raw("Tên đăng nhập")</label>
+                                @Html.TextBoxFor(m => m.UserName, new { @class = "admin-form-control", @readonly = "readonly" })
+                                <div class="admin-form-text">@Html.Raw("Tên đăng nhập sẽ tự động cập nhật theo email")</div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="admin-form-label">@Html.Raw("Vai trò")</label>
+                                @Html.DropDownListFor(m => m.Role, new SelectList(ViewBag.Roles, "Name", "Name"), "Chọn vai trò", new { @class = "admin-form-control" })
+                                @Html.ValidationMessageFor(m => m.Role, "", new { @class = "admin-validation-error" })
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Account Status Section -->
+                    <div class="admin-form-section">
+                        <h4 class="admin-section-title">
+                            <i class="bi bi-gear"></i>
+                            @Html.Raw("Trạng thái tài khoản")
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="admin-form-check">
+                                    @Html.CheckBoxFor(m => m.EmailConfirmed, new { @class = "admin-form-check-input" })
+                                    <label class="admin-form-check-label" for="EmailConfirmed">
+                                        @Html.Raw("Email đã xác nhận")
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="admin-form-check">
+                                    @Html.CheckBoxFor(m => m.LockoutEnabled, new { @class = "admin-form-check-input" })
+                                    <label class="admin-form-check-label" for="LockoutEnabled">
+                                        @Html.Raw("Cho phép khóa tài khoản")
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="admin-form-label">@Html.Raw("Ngày hết hạn khóa")</label>
+                                @Html.TextBoxFor(m => m.LockoutEndDateUtc, new { @class = "admin-form-control", type = "datetime-local" })
+                                @Html.ValidationMessageFor(m => m.LockoutEndDateUtc, "", new { @class = "admin-validation-error" })
+                                <div class="admin-form-text">@Html.Raw("Để trống nếu không muốn khóa")</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="admin-form-actions">
+                        <a href="@Url.Action("Index")" class="admin-btn admin-btn-secondary">
+                            <i class="bi bi-arrow-left"></i>
+                            @Html.Raw("Quay lại")
+                        </a>
+                        <a href="@Url.Action("Details", new { id = Model.Id })" class="admin-btn admin-btn-info">
+                            <i class="bi bi-eye"></i>
+                            @Html.Raw("Xem chi tiết")
+                        </a>
+                        <button type="submit" class="admin-btn admin-btn-primary">
+                            <i class="bi bi-check-lg"></i>
+                            @Html.Raw("Cập nhật tài khoản")
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            // Only target admin forms
+            var forms = document.querySelectorAll('.needs-validation[data-admin-form="true"]');
+            var validation = Array.prototype.filter.call(forms, function(form) {
+                form.addEventListener('submit', function(event) {
+                    // Reset button state first
+                    var submitBtn = form.querySelector('button[type="submit"]');
+                    var originalText = submitBtn.innerHTML;
+                    
+                    // Check form validity BEFORE doing anything else
+                    if (form.checkValidity() === false) {
+                        // PREVENT form submission
+                        event.preventDefault();
+                        event.stopPropagation();
+                        
+                        // Reset button to original state
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                        
+                        // Show validation errors
+                        var invalidFields = form.querySelectorAll(':invalid');
+                        invalidFields.forEach(function(field) {
+                            field.classList.add('is-invalid');
+                        });
+                        
+                        // Scroll to first invalid field
+                        if (invalidFields.length > 0) {
+                            invalidFields[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                        
+                        // Show error message
+                        showToast('Vui lòng điền đầy đủ thông tin bắt buộc!', 'error');
+                        
+                        // Mark form as validated to show errors
+                        form.classList.add('was-validated');
+                        return false; // Stop execution
+                    }
+                    
+                    // Only show loading state if form is valid
+                    submitBtn.innerHTML = '<i class="bi bi-arrow-clockwise me-2"></i>Đang xử lý...';
+                    submitBtn.disabled = true;
+                    
+                    // Re-enable button after 5 seconds if form doesn't submit
+                    setTimeout(function() {
+                        if (submitBtn.disabled) {
+                            submitBtn.innerHTML = originalText;
+                            submitBtn.disabled = false;
+                            showToast('Có lỗi xảy ra, vui lòng thử lại!', 'error');
+                        }
+                    }, 5000);
+                    
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+
+    // Toast notification function
+    function showToast(message, type) {
+        // Remove existing toasts
+        var existingToasts = document.querySelectorAll('.toast-notification');
+        existingToasts.forEach(function(toast) {
+            toast.remove();
+        });
+        
+        var toast = document.createElement('div');
+        toast.className = 'toast-notification toast-' + type;
+        toast.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999; padding: 15px 20px; border-radius: 8px; color: white; font-weight: 500; max-width: 400px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);';
+        
+        if (type === 'error') {
+            toast.style.background = 'linear-gradient(135deg, #dc3545, #c82333)';
+        } else if (type === 'success') {
+            toast.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+        } else {
+            toast.style.background = 'linear-gradient(135deg, #17a2b8, #007bff)';
+        }
+        
+        toast.innerHTML = '<i class="bi bi-' + (type === 'error' ? 'exclamation-triangle' : 'check-circle') + ' me-2"></i>' + message;
+        
+        document.body.appendChild(toast);
+        
+        // Auto remove after 5 seconds
+        setTimeout(function() {
+            if (toast.parentNode) {
+                toast.remove();
+            }
+        }, 5000);
+    }
+</script>

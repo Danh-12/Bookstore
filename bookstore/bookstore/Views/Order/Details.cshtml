@@ -1,0 +1,326 @@
+@model bookstore.Models.Order
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+}
+
+<script>
+// Clear cart after successful order - FORCE CLEAR
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🧹 Order details page loaded - FORCE clearing cart');
+    
+    // Force clear localStorage cart
+    localStorage.removeItem('cart');
+    localStorage.setItem('cart', '[]'); // Ensure empty array
+    console.log('🧹 localStorage cart FORCE cleared');
+    
+    // Force clear cart badge immediately with multiple attempts
+    function forceClearBadge() {
+        const cartBadge = document.querySelector('.cart-badge');
+        if (cartBadge) {
+            cartBadge.textContent = '0';
+            cartBadge.style.display = 'none';
+            cartBadge.style.visibility = 'hidden';
+            cartBadge.style.opacity = '0';
+            console.log('🧹 Cart badge FORCE cleared:', cartBadge.textContent, 'Display:', cartBadge.style.display);
+        } else {
+            console.log('🧹 Cart badge not found');
+        }
+    }
+    
+    // Clear immediately
+    forceClearBadge();
+    
+    // Clear again after short delay
+    setTimeout(forceClearBadge, 50);
+    setTimeout(forceClearBadge, 200);
+    setTimeout(forceClearBadge, 500);
+    
+    // Try to use main.js function if available (with longer delay)
+    setTimeout(function() {
+        if (typeof clearCart === 'function') {
+            clearCart();
+            console.log('🧹 Used main.js clearCart function');
+        } else {
+            console.log('🧹 main.js clearCart function not available - using fallback');
+            forceClearBadge();
+        }
+    }, 300);
+    
+    console.log('Cart FORCE cleared after successful order');
+});
+</script>
+
+<!-- Order Details Page -->
+<div class="order-details-page">
+    <!-- Hero Header -->
+    <div class="order-hero-section">
+        <div class="container">
+            <div class="order-hero-content">
+                <div class="order-header-main">
+                    <h1 class="order-hero-title">
+                        <i class="bi bi-receipt-cutoff order-hero-icon"></i>
+                        Chi tiết đơn hàng
+                    </h1>
+                    <p class="order-hero-subtitle">Thông tin chi tiết về đơn hàng của bạn</p>
+                </div>
+                <div class="order-status-container">
+                    <div class="status-badge status-@(Model.Status.ToLower())">
+                        <i class="bi bi-@(Model.Status == "Completed" ? "check-circle" : Model.Status == "Pending" ? "clock" : "x-circle") me-2"></i>
+                        @(Model.Status == "Pending" ? "Chờ xử lý" : Model.Status == "Completed" ? "Hoàn thành" : Model.Status == "Processing" ? "Đang xử lý" : Model.Status == "Shipping" ? "Đang giao hàng" : Model.Status == "Cancelled" ? "Đã hủy" : Model.Status)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container order-content-container">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Order Information Card -->
+                <div class="order-info-card">
+                    <div class="card-header-modern">
+                        <h3 class="card-title-modern">
+                            <i class="bi bi-info-circle-fill card-icon"></i>
+                            Thông tin đơn hàng
+                        </h3>
+                    </div>
+                    <div class="card-content-modern">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="bi bi-hash info-icon"></i>
+                                    Mã đơn hàng
+                                </div>
+                                <div class="info-value highlight-text">@Model.OrderCode</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="bi bi-calendar3 info-icon"></i>
+                                    Ngày đặt
+                                </div>
+                                <div class="info-value">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="bi bi-currency-exchange info-icon"></i>
+                                    Tổng tiền
+                                </div>
+                                <div class="info-value price-highlight">@Model.TotalAmount.ToString("N0")₫</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="bi bi-truck info-icon"></i>
+                                    Phí vận chuyển
+                                </div>
+                                <div class="info-value free-shipping">Miễn phí</div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.CustomerNotes))
+                            {
+                                <div class="info-item full-width">
+                                    <div class="info-label">
+                                        <i class="bi bi-chat-text info-icon"></i>
+                                        Ghi chú
+                                    </div>
+                                    <div class="info-value">@Model.CustomerNotes</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Information Card -->
+                <div class="shipping-info-card">
+                    <div class="card-header-modern">
+                        <h3 class="card-title-modern">
+                            <i class="bi bi-truck-front-fill card-icon"></i>
+                            Thông tin giao hàng
+                        </h3>
+                    </div>
+                    <div class="card-content-modern">
+                        <div class="shipping-grid">
+                            <div class="shipping-item">
+                                <div class="shipping-icon-container">
+                                    <i class="bi bi-person-fill shipping-icon"></i>
+                                </div>
+                                <div class="shipping-details">
+                                    <div class="shipping-label">Người nhận</div>
+                                    <div class="shipping-value">@Model.ShippingName</div>
+                                </div>
+                            </div>
+                            <div class="shipping-item">
+                                <div class="shipping-icon-container">
+                                    <i class="bi bi-telephone-fill shipping-icon"></i>
+                                </div>
+                                <div class="shipping-details">
+                                    <div class="shipping-label">Số điện thoại</div>
+                                    <div class="shipping-value">@Model.ShippingPhone</div>
+                                </div>
+                            </div>
+                            <div class="shipping-item">
+                                <div class="shipping-icon-container">
+                                    <i class="bi bi-envelope-fill shipping-icon"></i>
+                                </div>
+                                <div class="shipping-details">
+                                    <div class="shipping-label">Email</div>
+                                    <div class="shipping-value">@Model.ShippingEmail</div>
+                                </div>
+                            </div>
+                            <div class="shipping-item full-width">
+                                <div class="shipping-icon-container">
+                                    <i class="bi bi-geo-alt-fill shipping-icon"></i>
+                                </div>
+                                <div class="shipping-details">
+                                    <div class="shipping-label">Địa chỉ giao hàng</div>
+                                    <div class="shipping-value">@Model.ShippingAddress</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products Card -->
+                <div class="products-card">
+                    <div class="card-header-modern">
+                        <h3 class="card-title-modern">
+                            <i class="bi bi-box2-fill card-icon"></i>
+                            Sản phẩm đã đặt
+                        </h3>
+                    </div>
+                    <div class="card-content-modern">
+                        @if (Model.OrderDetails != null && Model.OrderDetails.Any())
+                        {
+                            <div class="products-list">
+                                @foreach (var item in Model.OrderDetails)
+                                {
+                                    <div class="product-item">
+                                        <div class="product-image-section">
+                                            @if (!string.IsNullOrEmpty(item.Product?.Images))
+                                            {
+                                                <img src="@item.Product.Images" class="product-image" alt="@item.ProductName" onerror="this.src='/Content/assets/img/placeholder.png'">
+                                            }
+                                            else
+                                            {
+                                                <img src="/Content/assets/img/placeholder.png" class="product-image" alt="@item.ProductName">
+                                            }
+                                        </div>
+                                        <div class="product-info-section">
+                                            <h4 class="product-name">@item.ProductName</h4>
+                                            <p class="product-code">Mã SP: @item.ProductCode</p>
+                                            <div class="product-details-row">
+                                                <div class="product-quantity">
+                                                    <span class="quantity-label">Số lượng:</span>
+                                                    <span class="quantity-value">@item.Quantity</span>
+                                                </div>
+                                                <div class="product-unit-price">
+                                                    <span class="price-label">Đơn giá:</span>
+                                                    <span class="price-value">@item.UnitPrice.ToString("N0")₫</span>
+                                                </div>
+                                                <div class="product-total-price">
+                                                    <span class="total-label">Thành tiền:</span>
+                                                    <span class="total-value">@item.TotalPrice.ToString("N0")₫</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="empty-products">
+                                <i class="bi bi-box-seam empty-icon"></i>
+                                <p class="empty-text">Không có sản phẩm nào trong đơn hàng.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+        </div>
+
+            <div class="col-lg-4">
+                <!-- Payment Summary Card -->
+                <div class="payment-summary-card">
+                    <div class="card-header-modern">
+                        <h3 class="card-title-modern">
+                            <i class="bi bi-credit-card-fill card-icon"></i>
+                            Tóm tắt thanh toán
+                        </h3>
+                    </div>
+                    <div class="card-content-modern">
+                        <div class="payment-breakdown">
+                            <div class="payment-row">
+                                <span class="payment-label">Tạm tính:</span>
+                                <span class="payment-value">@Model.Subtotal.ToString("N0")₫</span>
+                            </div>
+                            <div class="payment-row">
+                                <span class="payment-label">Phí vận chuyển:</span>
+                                <span class="payment-value free-text">Miễn phí</span>
+                            </div>
+                            <div class="payment-divider"></div>
+                            <div class="payment-total">
+                                <span class="total-label">Tổng cộng:</span>
+                                <span class="total-amount">@Model.TotalAmount.ToString("N0")₫</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Support Card -->
+                <div class="support-card">
+                    <div class="card-header-modern">
+                        <h3 class="card-title-modern">
+                            <i class="bi bi-headset card-icon"></i>
+                            Hỗ trợ khách hàng
+                        </h3>
+                    </div>
+                    <div class="card-content-modern">
+                        <div class="support-list">
+                            <div class="support-item">
+                                <div class="support-icon-container">
+                                    <i class="bi bi-telephone-fill support-icon"></i>
+                                </div>
+                                <div class="support-details">
+                                    <div class="support-label">Hotline</div>
+                                    <div class="support-value">1900 1234</div>
+                                </div>
+                            </div>
+                            <div class="support-item">
+                                <div class="support-icon-container">
+                                    <i class="bi bi-envelope-fill support-icon"></i>
+                                </div>
+                                <div class="support-details">
+                                    <div class="support-label">Email</div>
+                                    <div class="support-value">support@bonphuong.com</div>
+                                </div>
+                            </div>
+                            <div class="support-item">
+                                <div class="support-icon-container">
+                                    <i class="bi bi-clock-fill support-icon"></i>
+                                </div>
+                                <div class="support-details">
+                                    <div class="support-label">Giờ làm việc</div>
+                                    <div class="support-value">8:00 - 22:00</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="order-actions">
+        <div class="container">
+            <div class="actions-row">
+                <a href="@Url.Action("Index", "Order")" class="btn-action-secondary">
+                    <i class="bi bi-arrow-left-circle btn-icon"></i>
+                    <span>Quay lại danh sách đơn hàng</span>
+                </a>
+                <a href="@Url.Action("Index", "Home")" class="btn-action-primary">
+                    <i class="bi bi-house-door btn-icon"></i>
+                    <span>Về trang chủ</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

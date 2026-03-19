@@ -1,0 +1,93 @@
+@model bookstore.Models.Category
+
+@{
+    ViewBag.Title = "Xóa danh mục";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-delete-category-page">
+    <div class="container">
+        <!-- Header -->
+        <div class="admin-delete-header">
+            <div class="admin-header-content">
+                <div class="admin-header-text">
+                    <h1 class="admin-title">@Html.Raw("Xóa danh mục")</h1>
+                    <p class="admin-subtitle">@Html.Raw("Xác nhận xóa danh mục khỏi hệ thống")</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warning Card -->
+        <div class="admin-delete-warning-card">
+            <div class="admin-warning-header">
+                <div class="admin-warning-icon">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <div class="admin-warning-content">
+                    <h3 class="admin-warning-title">@Html.Raw("Cảnh báo!")</h3>
+                    <p class="admin-warning-text">@Html.Raw("Bạn có chắc chắn muốn xóa danh mục này? Hành động này không thể hoàn tác.")</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Information Card -->
+        <div class="admin-category-delete-card">
+            <div class="admin-category-delete-header">
+                <div class="admin-category-icon">
+                    <i class="bi bi-tags"></i>
+                </div>
+                <div class="admin-category-info">
+                    <h2 class="admin-category-name">@Html.Raw(Model.CategoryName)</h2>
+                    <p class="admin-category-id">@Html.Raw("ID: ") @Model.CategoryId</p>
+                </div>
+            </div>
+            
+            <div class="admin-category-delete-body">
+                <div class="admin-info-grid">
+                    <div class="admin-info-item">
+                        <div class="admin-info-label">@Html.Raw("Tên danh mục")</div>
+                        <div class="admin-info-value">@Html.Raw(Model.CategoryName)</div>
+                    </div>
+                    
+                    <div class="admin-info-item">
+                        <div class="admin-info-label">@Html.Raw("Mô tả")</div>
+                        <div class="admin-info-value">
+                            @if (string.IsNullOrEmpty(Model.Description))
+                            {
+                                <span class="text-muted">@Html.Raw("Không có mô tả")</span>
+                            }
+                            else
+                            {
+                                @Html.Raw(Model.Description)
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="admin-info-item">
+                        <div class="admin-info-label">@Html.Raw("ID danh mục")</div>
+                        <div class="admin-info-value">@Model.CategoryId</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="admin-category-delete-footer">
+                <div class="admin-delete-actions">
+                    <a href="@Url.Action("Index")" class="admin-btn admin-btn-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        @Html.Raw("Hủy bỏ")
+                    </a>
+                    @using (Html.BeginForm("Delete", "AdminCategory", FormMethod.Post, new { @class = "d-inline" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.CategoryId)
+                        <button type="submit" class="admin-btn admin-btn-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa danh mục này?')">
+                            <i class="bi bi-trash me-2"></i>
+                            @Html.Raw("Xóa danh mục")
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

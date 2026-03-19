@@ -1,0 +1,89 @@
+﻿@model bookstore.Models.ExternalLoginConfirmationViewModel
+@{
+    ViewBag.Title = "Hoàn tất đăng ký";
+}
+
+<!-- Modern External Login Confirmation Page -->
+<div class="modern-login-page">
+    <!-- Animated Background -->
+    <div class="login-background">
+        <div class="login-particles"></div>
+        <div class="login-gradient-overlay"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="login-content-container">
+        <div class="container">
+            <div class="row min-vh-100 align-items-center justify-content-center">
+                <div class="col-xl-4 col-lg-5 col-md-6 col-sm-8">
+                    <!-- Confirmation Card -->
+                    <div class="modern-login-card">
+                        <!-- Card Header -->
+                        <div class="login-card-header">
+                            <div class="login-brand">
+                                <div class="brand-icon">
+                                    <i class="bi bi-book-half"></i>
+                                </div>
+                                <h1 class="brand-title">Bốn Phương</h1>
+                            </div>
+                            <h2 class="login-title">Hoàn tất đăng ký</h2>
+                            <p class="login-subtitle">Kết nối tài khoản @ViewBag.LoginProvider</p>
+                        </div>
+
+                        <!-- Confirmation Form -->
+                        <div class="login-card-body">
+                            @using (Html.BeginForm("ExternalLoginConfirmation", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { role = "form", @class = "modern-login-form" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                
+                                <!-- Success Message -->
+                                <div class="login-alert login-alert-success">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    Bạn đã đăng nhập thành công với <strong>@ViewBag.LoginProvider</strong>!
+                                    Vui lòng nhập thông tin bên dưới để hoàn tất đăng ký.
+                                </div>
+                                
+                                <!-- Email Field -->
+                                <div class="login-form-group">
+                                    <div class="login-input-container">
+                                        <i class="bi bi-envelope login-input-icon"></i>
+                                        @Html.TextBoxFor(m => m.Email, new { 
+                                            @class = "login-input", 
+                                            placeholder = " ",
+                                            autocomplete = "email",
+                                            @readonly = "readonly"
+                                        })
+                                        <label class="login-label">@Html.DisplayNameFor(m => m.Email)</label>
+                                        <div class="login-input-focus"></div>
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "login-error-message" })
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit" class="login-submit-btn">
+                                    <span class="login-btn-text">Hoàn tất đăng ký</span>
+                                    <i class="bi bi-check-circle login-btn-icon"></i>
+                                    <div class="login-btn-ripple"></div>
+                                </button>
+                            }
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="login-card-footer">
+                            <p class="login-footer-text">
+                                Bằng cách đăng ký, bạn đồng ý với 
+                                <a href="#" class="login-footer-link">Điều khoản sử dụng</a> 
+                                và 
+                                <a href="#" class="login-footer-link">Chính sách bảo mật</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

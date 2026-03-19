@@ -1,0 +1,200 @@
+@model bookstore.Models.Product
+
+@{
+    ViewBag.Title = "Xóa sách";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .delete-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+        border-left: 4px solid #dc3545;
+    }
+    
+    .book-image {
+        width: 150px;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .book-image-placeholder {
+        width: 150px;
+        height: 200px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    .warning-icon {
+        font-size: 3rem;
+        color: #dc3545;
+    }
+    
+    .btn-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        border: none;
+        border-radius: 8px;
+        padding: 12px 30px;
+        font-weight: 600;
+        transition: transform 0.3s ease;
+    }
+    
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+    }
+    
+    .btn-secondary {
+        border-radius: 8px;
+        padding: 12px 30px;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .info-value {
+        color: #6c757d;
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-0 text-danger">
+                <i class="bi bi-exclamation-triangle me-2"></i>Xóa sách
+            </h2>
+            <p class="text-muted">Xác nhận xóa sách khỏi hệ thống</p>
+        </div>
+    </div>
+
+    <!-- Warning Card -->
+    <div class="delete-card">
+        <div class="row g-4">
+            <!-- Warning Icon -->
+            <div class="col-12 text-center mb-4">
+                <i class="bi bi-exclamation-triangle warning-icon"></i>
+                <h4 class="text-danger mt-3">Bạn có chắc chắn muốn xóa sách này?</h4>
+                <p class="text-muted">Hành động này không thể hoàn tác!</p>
+            </div>
+            
+            <!-- Book Information -->
+            <div class="col-md-4">
+                @if (!string.IsNullOrEmpty(Model.Images))
+                {
+                    <img src="@Model.Images" alt="@Model.ProductName" class="book-image">
+                }
+                else
+                {
+                    <div class="book-image-placeholder">
+                        <i class="bi bi-book display-4"></i>
+                    </div>
+                }
+            </div>
+            
+            <div class="col-md-8">
+                <h5 class="mb-3">@Model.ProductName</h5>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="info-label">Mã sản phẩm</div>
+                        <div class="info-value">@Model.ProductCode</div>
+                        
+                        <div class="info-label">ISBN</div>
+                        <div class="info-value">@Model.ISBN</div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="info-label">Thể loại</div>
+                        <div class="info-value">@(Model.Category?.CategoryName ?? "Chưa phân loại")</div>
+                        
+                        <div class="info-label">Giá bán</div>
+                        <div class="info-value text-success fw-bold">@Model.ProductPrice.ToString("N0")₫</div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="info-label">Trạng thái</div>
+                        <div class="info-value">
+                            <span class="badge bg-@(Model.IsActive ? "success" : "danger")">
+                                @(Model.IsActive ? "Đang bán" : "Ngừng bán")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Warning Messages -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading">
+                        <i class="bi bi-info-circle me-2"></i>Lưu ý quan trọng:
+                    </h6>
+                    <ul class="mb-0">
+                        <li>Sách sẽ bị xóa vĩnh viễn khỏi hệ thống</li>
+                        <li>Tất cả dữ liệu liên quan đến sách này sẽ bị mất</li>
+                        <li>Không thể khôi phục sau khi xóa</li>
+                        @if (Model.IsActive)
+                        {
+                            <li class="text-danger"><strong>Sản phẩm đang được bán!</strong></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Quay lại
+                    </a>
+                    <a href="@Url.Action("Details", new { id = Model.ProductId })" class="btn btn-outline-info">
+                        <i class="bi bi-eye me-2"></i>Xem chi tiết
+                    </a>
+                    <a href="@Url.Action("Edit", new { id = Model.ProductId })" class="btn btn-outline-warning">
+                        <i class="bi bi-pencil me-2"></i>Sửa thay vì xóa
+                    </a>
+                    @using (Html.BeginForm("ToggleStatus", "AdminBook", new { id = Model.ProductId }, FormMethod.Post, new { @class = "d-inline" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-@(Model.IsActive ? "warning" : "success")" 
+                                onclick="return confirm('Bạn có chắc chắn muốn @(Model.IsActive ? "vô hiệu hóa" : "kích hoạt") sách này?')">
+                            <i class="bi bi-@(Model.IsActive ? "pause" : "play") me-2"></i>@(Model.IsActive ? "Vô hiệu hóa" : "Kích hoạt")
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Delete Form -->
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center">
+                @using (Html.BeginForm("Delete", "AdminBook", new { id = Model.ProductId }, FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger btn-lg" onclick="return confirm('Bạn có chắc chắn muốn xóa sách này? Hành động này không thể hoàn tác!')">
+                        <i class="bi bi-trash me-2"></i>Xác nhận xóa sách
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,86 @@
+═══════════════════════════════════════════════════════════════
+  CHECKLIST DEPLOY LÊN SOMEE.COM - bookstore01.somee.com
+═══════════════════════════════════════════════════════════════
+
+BƯỚC 1: CHUẨN BỊ SOMEE
+☐ Đăng nhập Somee.com
+☐ Vào Control Panel của bookstore01.somee.com
+☐ Tạo SQL Server database mới
+☐ Ghi lại thông tin database:
+   - SQL Server name: ____________________
+   - Database name: ____________________
+   - Username: ____________________
+   - Password: ____________________
+☐ Ghi lại thông tin FTP:
+   - FTP Server: ____________________
+   - FTP Username: ____________________
+   - FTP Password: ____________________
+
+BƯỚC 2: PUBLISH PROJECT
+☐ Mở Visual Studio
+☐ Build project ở Release mode
+☐ Publish project ra thư mục: C:\Publish\Bookstore
+☐ Kiểm tra thư mục publish có đầy đủ files
+
+BƯỚC 3: CẤU HÌNH WEB.CONFIG
+☐ Mở Web.config trong thư mục publish
+☐ Cập nhật connection string với thông tin Somee
+☐ Kiểm tra debug="false"
+☐ Lưu file
+
+BƯỚC 4: UPLOAD FILES
+☐ Kết nối FTP hoặc dùng File Manager
+☐ Upload tất cả files và folders:
+   ☐ bin/
+   ☐ Content/
+   ☐ Scripts/
+   ☐ Views/
+   ☐ Web.config
+   ☐ Global.asax
+   ☐ Tất cả các files khác
+
+BƯỚC 5: DATABASE MIGRATION
+☐ Cập nhật connection string trong Web.config local
+☐ Chạy Update-Database từ Package Manager Console
+☐ Hoặc import SQL script vào Somee database
+☐ Kiểm tra database đã có tables chưa
+
+BƯỚC 6: KIỂM TRA
+☐ Truy cập: https://bookstore01.somee.com
+☐ Kiểm tra website load được
+☐ Đăng nhập với admin@bonphuong.com / Admin123!
+☐ Test các chức năng chính
+☐ Kiểm tra không có lỗi
+
+BƯỚC 7: BẢO MẬT
+☐ Đổi mật khẩu admin
+☐ Đổi mật khẩu các tài khoản khác
+☐ Kiểm tra debug="false" trong production
+☐ Backup database
+☐ Backup files
+
+═══════════════════════════════════════════════════════════════
+  THÔNG TIN CẦN GHI LẠI
+═══════════════════════════════════════════════════════════════
+
+Database Info:
+  SQL Server: ________________________________
+  Database Name: ________________________________
+  Username: ________________________________
+  Password: ________________________________
+
+FTP Info:
+  FTP Server: ________________________________
+  FTP Username: ________________________________
+  FTP Password: ________________________________
+
+Connection String:
+  ____________________________________________________________
+  ____________________________________________________________
+  ____________________________________________________________
+
+Website URL:
+  https://bookstore01.somee.com
+
+═══════════════════════════════════════════════════════════════
+

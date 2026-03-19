@@ -1,0 +1,456 @@
+﻿@model bookstore.Models.RegisterViewModel
+@{
+    ViewBag.Title = "Đăng ký";
+    Layout = "~/Views/Shared/_LoginLayout.cshtml";
+}
+
+<!-- Success Message Display -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="modern-alert" id="registerSuccessAlert">
+        <h4 class="alert-heading">🎉 Đăng ký thành công!</h4>
+        <p>
+            Chào mừng bạn đến với <strong>Bốn Phương Bookstore</strong>! 
+            Email xác nhận đã được gửi đến <strong>@TempData["SuccessMessage"]</strong>.
+            <br>
+            <small class="text-muted">Vui lòng kiểm tra hộp thư và spam để xác nhận tài khoản.</small>
+        </p>
+    </div>
+    
+    <style>
+        /* Modern Alert Styles for Register Page */
+        .modern-alert {
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.15), rgba(40, 167, 69, 0.08));
+            border: 2px solid #28a745;
+            border-radius: 15px;
+            padding: 25px 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 32px rgba(40, 167, 69, 0.2);
+            backdrop-filter: blur(15px);
+            animation: slideInDown 0.6s ease-out, pulseGlow 2s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modern-alert::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        .modern-alert .alert-heading {
+            color: #28a745;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .modern-alert p {
+            color: #155724;
+            font-size: 1rem;
+            margin: 0;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .modern-alert p strong {
+            color: #0d4a1a;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(13, 74, 26, 0.2);
+        }
+
+        .modern-alert .text-muted {
+            color: #6c757d !important;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        /* Animations */
+        @@keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 8px 32px rgba(40, 167, 69, 0.2);
+            }
+            50% {
+                box-shadow: 0 8px 32px rgba(40, 167, 69, 0.4), 0 0 20px rgba(40, 167, 69, 0.3);
+            }
+        }
+
+        @@keyframes shimmer {
+            0% {
+                left: -100%;
+            }
+            100% {
+                left: 100%;
+            }
+        }
+
+        @@keyframes slideOutUp {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+        }
+    </style>
+    
+    <style>
+        /* Make Register Form Larger */
+        .modern-register-card {
+            max-width: 100% !important;
+            width: 100% !important;
+            padding: 40px !important;
+            margin: 20px auto !important;
+        }
+        
+        .register-card-header {
+            padding: 30px 0 20px 0 !important;
+        }
+        
+        .register-card-body {
+            padding: 20px 0 !important;
+        }
+        
+        .register-form-grid {
+            gap: 25px !important;
+        }
+        
+        .register-input {
+            font-size: 16px !important;
+            padding: 15px 20px 15px 50px !important;
+            height: 55px !important;
+        }
+        
+        .register-label {
+            font-size: 16px !important;
+            left: 50px !important;
+        }
+        
+        .register-submit-btn {
+            height: 55px !important;
+            font-size: 18px !important;
+            padding: 15px 30px !important;
+        }
+        
+        .register-title {
+            font-size: 2.2rem !important;
+            margin-bottom: 15px !important;
+        }
+        
+        .register-subtitle {
+            font-size: 1.1rem !important;
+        }
+        
+        .brand-title {
+            font-size: 2rem !important;
+        }
+        
+        .brand-icon {
+            width: 60px !important;
+            height: 60px !important;
+            font-size: 2rem !important;
+        }
+        
+        /* Make Terms & Conditions section wider */
+        .register-terms {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 25px 0 !important;
+        }
+        
+        .register-checkbox {
+            width: 100% !important;
+            display: flex !important;
+            align-items: flex-start !important;
+            gap: 12px !important;
+        }
+        
+        .register-checkbox-label {
+            width: 100% !important;
+            font-size: 16px !important;
+            line-height: 1.5 !important;
+            text-align: left !important;
+            display: flex !important;
+            align-items: flex-start !important;
+            gap: 12px !important;
+            cursor: pointer !important;
+        }
+        
+        .register-checkbox-custom {
+            flex-shrink: 0 !important;
+            width: 20px !important;
+            height: 20px !important;
+            margin-top: 2px !important;
+        }
+        
+        .register-terms-link {
+            color: #d4af37 !important;
+            text-decoration: underline !important;
+            font-weight: 600 !important;
+        }
+        
+        .register-terms-link:hover {
+            color: #f4d03f !important;
+        }
+    </style>
+    
+    <script>
+        // Auto hide alert after 5 seconds
+        setTimeout(function() {
+            const alert = document.getElementById('registerSuccessAlert');
+            if (alert) {
+                alert.style.animation = 'slideOutUp 0.5s ease-out';
+                setTimeout(function() {
+                    if (alert && alert.parentElement) {
+                        alert.parentElement.removeChild(alert);
+                    }
+                }, 500);
+            }
+        }, 5000);
+    </script>
+}
+
+<!-- Modern Register Page -->
+<div class="modern-register-page">
+    <!-- Animated Background -->
+    <div class="register-background">
+        <div class="register-particles"></div>
+        <div class="register-gradient-overlay"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="register-content-container">
+        <div class="container">
+            <div class="row min-vh-100 align-items-center justify-content-center">
+                <div class="col-xl-8 col-lg-9 col-md-10 col-sm-11 col-12">
+                    <!-- Register Card -->
+                    <div class="modern-register-card">
+                        <!-- Card Header -->
+                        <div class="register-card-header">
+                            <div class="register-brand">
+                                <div class="brand-icon">
+                                    <i class="bi bi-person-plus"></i>
+                                </div>
+                                <h1 class="brand-title">Bốn Phương</h1>
+                            </div>
+                            <h2 class="register-title">Đăng ký tài khoản</h2>
+                            <p class="register-subtitle">Tạo tài khoản mới để trải nghiệm tốt nhất</p>
+                        </div>
+
+                        <!-- Register Form -->
+                        <div class="register-card-body">
+                            @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { role = "form", @class = "modern-register-form" }))
+    {
+        @Html.AntiForgeryToken()
+                                
+                                <!-- Validation Summary -->
+                                if (!ViewData.ModelState.IsValid)
+                                {
+                                    <div class="register-alert register-alert-error">
+                                        <i class="bi bi-exclamation-triangle me-2"></i>
+                                        @Html.ValidationSummary(true, "Vui lòng kiểm tra lại thông tin đăng ký.", new { })
+                                    </div>
+                                }
+                                
+                                <!-- Form Grid -->
+                                <div class="register-form-grid">
+                                    <!-- Full Name -->
+                                    <div class="register-form-group">
+                                        <div class="register-input-container">
+                                            <i class="bi bi-person register-input-icon"></i>
+                                            @Html.TextBoxFor(m => m.FullName, new { 
+                                                @class = "register-input", 
+                                                placeholder = " ",
+                                                autocomplete = "name"
+                                            })
+                                            <label class="register-label">@Html.DisplayNameFor(m => m.FullName)</label>
+                                            <div class="register-input-focus"></div>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "register-error-message" })
+                                    </div>
+
+                                    <!-- Email -->
+                                    <div class="register-form-group">
+                                        <div class="register-input-container">
+                                            <i class="bi bi-envelope register-input-icon"></i>
+                                            @Html.TextBoxFor(m => m.Email, new { 
+                                                @class = "register-input", 
+                                                placeholder = " ",
+                                                autocomplete = "email"
+                                            })
+                                            <label class="register-label">@Html.DisplayNameFor(m => m.Email)</label>
+                                            <div class="register-input-focus"></div>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "register-error-message" })
+                                    </div>
+
+                                    <!-- Phone -->
+                                    <div class="register-form-group register-form-group-full">
+                                        <div class="register-input-container">
+                                            <i class="bi bi-telephone register-input-icon"></i>
+                                            @Html.TextBoxFor(m => m.Phone, new { 
+                                                @class = "register-input", 
+                                                placeholder = " ",
+                                                autocomplete = "tel"
+                                            })
+                                            <label class="register-label">@Html.DisplayNameFor(m => m.Phone)</label>
+                                            <div class="register-input-focus"></div>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "register-error-message" })
+                                    </div>
+
+                                    <!-- Password -->
+                                    <div class="register-form-group">
+                                        <div class="register-input-container">
+                                            <i class="bi bi-lock register-input-icon"></i>
+                                            @Html.PasswordFor(m => m.Password, new { 
+                                                @class = "register-input", 
+                                                placeholder = " ",
+                                                autocomplete = "new-password"
+                                            })
+                                            <label class="register-label">@Html.DisplayNameFor(m => m.Password)</label>
+                                            <div class="register-input-focus"></div>
+                                            <button type="button" class="register-password-toggle" onclick="toggleRegisterPassword('Password')">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "register-error-message" })
+                                    </div>
+
+                                    <!-- Confirm Password -->
+                                    <div class="register-form-group">
+                                        <div class="register-input-container">
+                                            <i class="bi bi-shield-check register-input-icon"></i>
+                                            @Html.PasswordFor(m => m.ConfirmPassword, new { 
+                                                @class = "register-input", 
+                                                placeholder = " ",
+                                                autocomplete = "new-password"
+                                            })
+                                            <label class="register-label">@Html.DisplayNameFor(m => m.ConfirmPassword)</label>
+                                            <div class="register-input-focus"></div>
+                                            <button type="button" class="register-password-toggle" onclick="toggleRegisterPassword('ConfirmPassword')">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "register-error-message" })
+                                    </div>
+                                </div>
+
+                                <!-- Terms & Conditions -->
+                                <div class="register-terms" style="width: 100%; max-width: 100%; margin: 25px 0;">
+                                    <div class="register-checkbox" style="width: 100%; display: flex; align-items: flex-start; gap: 12px;">
+                                        <input type="checkbox" class="register-checkbox-input" id="agreeTerms" required>
+                                        <label for="agreeTerms" class="register-checkbox-label" style="width: 100%; font-size: 16px; line-height: 1.5; text-align: left; display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                                            <span class="register-checkbox-custom" style="flex-shrink: 0; width: 20px; height: 20px; margin-top: 2px;"></span>
+                                            <span style="flex: 1;">
+                                                Tôi đồng ý với <a href="#" class="register-terms-link" style="color: #d4af37; text-decoration: underline; font-weight: 600;">Điều khoản sử dụng</a> và <a href="#" class="register-terms-link" style="color: #d4af37; text-decoration: underline; font-weight: 600;">Chính sách bảo mật</a>
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit" class="register-submit-btn">
+                                    <span class="register-btn-text">Đăng ký tài khoản</span>
+                                    <i class="bi bi-arrow-right register-btn-icon"></i>
+                                    <div class="register-btn-ripple"></div>
+                                </button>
+                            }
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="register-card-footer">
+                            <p class="register-login-text">
+                                Đã có tài khoản?
+                                <a href="@Url.Action("Login")" class="register-login-link">
+                                    Đăng nhập ngay
+                                </a>
+                            </p>
+                        </div>
+            </div>
+        </div>
+            </div>
+        </div>
+            </div>
+        </div>
+
+<script>
+// Toggle password visibility for register form
+function toggleRegisterPassword(fieldName) {
+    const passwordInput = document.querySelector('input[name="' + fieldName + '"]');
+    const toggleIcon = passwordInput.parentElement.querySelector('.register-password-toggle i');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.className = 'bi bi-eye-slash';
+    } else {
+        passwordInput.type = 'password';
+        toggleIcon.className = 'bi bi-eye';
+    }
+}
+
+// Add ripple effect to submit button
+document.addEventListener('DOMContentLoaded', function() {
+    const submitBtn = document.querySelector('.register-submit-btn');
+    
+    if (submitBtn) {
+        submitBtn.addEventListener('click', function(e) {
+            const ripple = this.querySelector('.register-btn-ripple');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.classList.add('active');
+            
+            setTimeout(() => {
+                ripple.classList.remove('active');
+            }, 600);
+        });
+    }
+
+    // Form validation enhancement
+    const form = document.querySelector('.modern-register-form');
+    const agreeTerms = document.getElementById('agreeTerms');
+    
+    if (form && agreeTerms) {
+        form.addEventListener('submit', function(e) {
+            if (!agreeTerms.checked) {
+                e.preventDefault();
+                alert('Vui lòng đồng ý với điều khoản sử dụng và chính sách bảo mật');
+                agreeTerms.focus();
+            }
+        });
+    }
+});
+
+</script>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
